@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { Copy, Check, Code2 } from 'lucide-react'
 
 function CodeBlock({ children, className }: { children: string; className?: string }) {
@@ -71,7 +71,7 @@ export function BlogContent({ content }: { content: string }) {
   
   const parseMarkdown = (text: string) => {
     const lines = text.split('\n')
-    const elements: JSX.Element[] = []
+    const elements: ReactElement[] = []
     let inCodeBlock = false
     let codeContent = ''
     let codeLang = ''
