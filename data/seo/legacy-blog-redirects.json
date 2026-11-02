@@ -1,0 +1,242 @@
+[
+  {
+    "source": "/blog/api-authentication-patterns-a-practical-security-guide-ms6zky5d",
+    "destination": "/blog/practical-security-guide-for-api-authentication-patterns-msfk81xw"
+  },
+  {
+    "source": "/blog/api-rate-limiting-errors-a-troubleshooting-guide-mrzudast",
+    "destination": "/blog/api-rate-limiting-errors-a-troubleshooting-guide-mqyox56p"
+  },
+  {
+    "source": "/blog/api-rate-limiting-errors-a-troubleshooting-guide-msjujbtn",
+    "destination": "/blog/api-rate-limiting-errors-a-troubleshooting-guide-mqyox56p"
+  },
+  {
+    "source": "/blog/array-method-revival-using-flatmap-ms5k4z2s",
+    "destination": "/blog/forgotten-array-methods-using-flatmap-for-cleaner-code-mr83d5dg"
+  },
+  {
+    "source": "/blog/best-practices-for-git-commit-messages-and-branching-mqgh1yh5",
+    "destination": "/blog/mastering-git-commit-messages-and-branching-mqw7daat"
+  },
+  {
+    "source": "/blog/choosing-the-right-nodejs-framework-express-fastify-or-hono-mryex6wv",
+    "destination": "/blog/express-vs-fastify-vs-hono-choosing-the-right-nodejs-framewo-moq61ghc"
+  },
+  {
+    "source": "/blog/cors-error-troubleshooting-guide-fixing-no-access-control-al-mrpua5d7",
+    "destination": "/blog/troubleshooting-cors-errors-in-production-a-step-by-step-gui-msif3bmr"
+  },
+  {
+    "source": "/blog/css-architecture-at-scale-a-best-practices-guide-mrvk16g5",
+    "destination": "/blog/css-architecture-at-scale-a-best-practices-guide-mr4eo8xv"
+  },
+  {
+    "source": "/blog/css-grid-cheat-sheet-mq9buqx1",
+    "destination": "/blog/css-grid-cheat-sheet-msl9yl1p"
+  },
+  {
+    "source": "/blog/css-grid-cheat-sheet-mscpbcg8",
+    "destination": "/blog/css-grid-cheat-sheet-msl9yl1p"
+  },
+  {
+    "source": "/blog/docker-commands-cheat-sheet-mqm6t5dy",
+    "destination": "/blog/docker-commands-cheat-sheet-mopzwwa6"
+  },
+  {
+    "source": "/blog/docker-commands-cheat-sheet-ms19srub",
+    "destination": "/blog/docker-commands-cheat-sheet-mopzwwa6"
+  },
+  {
+    "source": "/blog/docker-vs-podman-choosing-the-right-containerization-tool-mrljylm1",
+    "destination": "/blog/docker-vs-podman-choosing-the-right-containerization-tool-mrr9p86l"
+  },
+  {
+    "source": "/blog/express-vs-fastify-vs-hono-choosing-the-right-nodejs-framewo-msgznmdf",
+    "destination": "/blog/express-vs-fastify-vs-hono-choosing-the-right-nodejs-framewo-moq61ghc"
+  },
+  {
+    "source": "/blog/form-validation-strategies-a-best-practices-guide-mrpua8tl",
+    "destination": "/blog/best-practices-for-form-validation-strategies-mqw7rhhi"
+  },
+  {
+    "source": "/blog/git-commands-cheat-sheet-mrzud4wx",
+    "destination": "/blog/git-commands-cheat-sheet-mr83laea"
+  },
+  {
+    "source": "/blog/git-commands-cheat-sheet-msjuj8d5",
+    "destination": "/blog/git-commands-cheat-sheet-mr83laea"
+  },
+  {
+    "source": "/blog/git-commit-messages-and-branching-best-practices-mspkahlf",
+    "destination": "/blog/mastering-git-commit-messages-and-branching-mqw7daat"
+  },
+  {
+    "source": "/blog/image-optimization-for-web-a-best-practices-guide-ms8f0coq",
+    "destination": "/blog/image-optimization-for-web-a-best-practices-guide-mr83fv68"
+  },
+  {
+    "source": "/blog/image-optimization-for-web-a-best-practices-guide-ms9ugmv3",
+    "destination": "/blog/image-optimization-for-web-a-best-practices-guide-mr83fv68"
+  },
+  {
+    "source": "/blog/linux-file-permissions-cheat-sheet-ms6zl0zn",
+    "destination": "/blog/linux-file-permissions-cheat-sheet-mr5u3xr1"
+  },
+  {
+    "source": "/blog/linux-file-permissions-cheat-sheet-mse4rxso",
+    "destination": "/blog/linux-file-permissions-cheat-sheet-mr5u3xr1"
+  },
+  {
+    "source": "/blog/mastering-css-grid-one-liners-msl9yuam",
+    "destination": "/blog/quick-css-grid-one-liner-tip-mopyh2dg"
+  },
+  {
+    "source": "/blog/mastering-git-commit-messages-and-branching-ms2p90ee",
+    "destination": "/blog/mastering-git-commit-messages-and-branching-mqw7daat"
+  },
+  {
+    "source": "/blog/memory-leaks-in-react-applications-a-troubleshooting-guide-mrvk1mcp",
+    "destination": "/blog/memory-leaks-in-react-applications-a-troubleshooting-guide-mqw8brv9"
+  },
+  {
+    "source": "/blog/memory-leaks-in-react-applications-a-troubleshooting-guide-msb9w885",
+    "destination": "/blog/memory-leaks-in-react-applications-a-troubleshooting-guide-mqw8brv9"
+  },
+  {
+    "source": "/blog/memory-leaks-in-react-applications-a-troubleshooting-guide-msif3o69",
+    "destination": "/blog/memory-leaks-in-react-applications-a-troubleshooting-guide-mqw8brv9"
+  },
+  {
+    "source": "/blog/practical-csrf-token-implementation-guide-msfk856u",
+    "destination": "/blog/practical-csrf-token-implementation-guide-mqw7ifat"
+  },
+  {
+    "source": "/blog/practical-input-validation-strategies-for-secure-apps-mrsp675k",
+    "destination": "/blog/practical-security-guide-to-input-validation-strategies-mr79jrip"
+  },
+  {
+    "source": "/blog/practical-security-guide-for-cors-configuration-mrvk1iqe",
+    "destination": "/blog/practical-cors-configuration-security-guide-msfk7phr"
+  },
+  {
+    "source": "/blog/practical-security-guide-for-https-and-certificate-managemen-mr8ozvhi",
+    "destination": "/blog/practical-security-guide-for-https-and-certificate-managemen-mou23w6b"
+  },
+  {
+    "source": "/blog/practical-security-guide-for-https-and-certificate-managemen-mscpbs3c",
+    "destination": "/blog/practical-security-guide-for-https-and-certificate-managemen-mou23w6b"
+  },
+  {
+    "source": "/blog/practical-security-guide-to-dependency-vulnerability-scannin-ms5k52my",
+    "destination": "/blog/practical-security-guide-to-dependency-vulnerability-scannin-mr83lddk"
+  },
+  {
+    "source": "/blog/practical-security-guide-to-input-validation-strategies-msfk7yn0",
+    "destination": "/blog/practical-security-guide-to-input-validation-strategies-mr79jrip"
+  },
+  {
+    "source": "/blog/secure-password-hashing-a-practical-guide-msgznj4j",
+    "destination": "/blog/secure-password-hashing-a-practical-guide-mpnbly6a"
+  },
+  {
+    "source": "/blog/server-components-vs-client-components-choosing-the-right-ap-mroeukbe",
+    "destination": "/blog/server-components-vs-client-components-choosing-the-right-ap-mr83g1a8"
+  },
+  {
+    "source": "/blog/server-components-vs-client-components-choosing-the-right-ap-ms44p42e",
+    "destination": "/blog/server-components-vs-client-components-choosing-the-right-ap-mr83g1a8"
+  },
+  {
+    "source": "/blog/setting-up-a-prometheus-monitoring-stack-ms8f0mlc",
+    "destination": "/blog/setting-up-a-prometheus-monitoring-stack-moq61bsj"
+  },
+  {
+    "source": "/blog/setting-up-docker-for-local-development-mrr9pbls",
+    "destination": "/blog/setting-up-docker-for-local-development-mr83lhax"
+  },
+  {
+    "source": "/blog/setting-up-minio-for-file-storage-mryexdyl",
+    "destination": "/blog/setting-up-minio-for-file-storage-msjuivis"
+  },
+  {
+    "source": "/blog/setting-up-nextjs-15-with-typescript-from-scratch-mr8p05mp",
+    "destination": "/blog/setting-up-nextjs-15-with-typescript-from-scratch-mopyha4w"
+  },
+  {
+    "source": "/blog/simplifying-css-grid-with-one-liners-mso4uu2n",
+    "destination": "/blog/quick-css-grid-one-liner-tip-mopyh2dg"
+  },
+  {
+    "source": "/blog/troubleshooting-file-upload-size-limits-mscpbm2h",
+    "destination": "/blog/troubleshooting-file-upload-size-limits-mr1jse6s"
+  },
+  {
+    "source": "/blog/troubleshooting-typescript-any-type-spreading-ms44ouho",
+    "destination": "/blog/troubleshooting-typescript-any-type-spreading-msif3rsg"
+  },
+  {
+    "source": "/blog/understanding-database-indexing-mqdm5xx5",
+    "destination": "/blog/database-indexing-the-missing-piece-mpnwln5b"
+  },
+  {
+    "source": "/blog/understanding-service-workers-mrljy5k0",
+    "destination": "/blog/understanding-service-workers-the-ultimate-guide-for-junior--mqw7elx9"
+  },
+  {
+    "source": "/blog/understanding-the-event-loop-mrsp60t5",
+    "destination": "/blog/understanding-the-event-loop-mqw7h5e7"
+  },
+  {
+    "source": "/blog/understanding-the-event-loop-mrvk1pem",
+    "destination": "/blog/understanding-the-event-loop-mqw7h5e7"
+  },
+  {
+    "source": "/blog/understanding-the-event-loop-ms19syk2",
+    "destination": "/blog/understanding-the-event-loop-mqw7h5e7"
+  },
+  {
+    "source": "/blog/understanding-the-event-loop-mscpbp5a",
+    "destination": "/blog/understanding-the-event-loop-mqw7h5e7"
+  },
+  {
+    "source": "/blog/understanding-virtual-dom-diffing-mru4m7oh",
+    "destination": "/blog/understanding-virtual-dom-diffing-ms44pabr"
+  },
+  {
+    "source": "/blog/understanding-webassembly-mrmzepi8",
+    "destination": "/blog/understanding-webassembly-mqqh4t0r"
+  },
+  {
+    "source": "/blog/understanding-webassembly-ms2p8ml3",
+    "destination": "/blog/understanding-webassembly-mqqh4t0r"
+  },
+  {
+    "source": "/blog/vim-shortcuts-cheat-sheet-mq0r7et9",
+    "destination": "/blog/vim-shortcuts-cheat-sheet-mr04cvxq"
+  },
+  {
+    "source": "/blog/vim-shortcuts-cheat-sheet-mr8p0bgm",
+    "destination": "/blog/vim-shortcuts-cheat-sheet-mr04cvxq"
+  },
+  {
+    "source": "/blog/vim-shortcuts-cheat-sheet-mrip2zmj",
+    "destination": "/blog/vim-shortcuts-cheat-sheet-mr04cvxq"
+  },
+  {
+    "source": "/blog/vim-shortcuts-cheat-sheet-mrmzev7f",
+    "destination": "/blog/vim-shortcuts-cheat-sheet-mr04cvxq"
+  },
+  {
+    "source": "/blog/vim-shortcuts-cheat-sheet-msgzn9gw",
+    "destination": "/blog/vim-shortcuts-cheat-sheet-mr04cvxq"
+  },
+  {
+    "source": "/blog/vim-shortcuts-cheat-sheet-msl9z0m4",
+    "destination": "/blog/vim-shortcuts-cheat-sheet-mr04cvxq"
+  },
+  {
+    "source": "/blog/vim-shortcuts-cheat-sheet-msmpenrg",
+    "destination": "/blog/vim-shortcuts-cheat-sheet-mr04cvxq"
+  }
+]
