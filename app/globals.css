@@ -26,3 +26,12 @@
     @apply border border-gray-200 bg-white shadow-sm backdrop-blur-lg dark:border-white/10 dark:bg-white/5 dark:shadow-none;
   }
 }
+/* Keyboard accessibility and responsive motion preferences */
+@layer base {
+  :focus-visible { outline: 2px solid #f97316; outline-offset: 3px; }
+  html { scroll-padding-top: 5rem; }
+  body { text-rendering: optimizeLegibility; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

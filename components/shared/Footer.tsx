@@ -45,7 +45,7 @@ export function Footer() {
             TechSilo. Built with too much coffee and just enough sleep.
           </p>
           <p className="text-xs text-gray-400 dark:text-silo-500">
-            No cookies. No tracking. We don't even know you're here.
+            Built for developers. Privacy-conscious by design.
           </p>
         </div>
       </div>
