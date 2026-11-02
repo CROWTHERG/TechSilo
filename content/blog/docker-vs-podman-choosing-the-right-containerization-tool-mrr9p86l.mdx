@@ -1,0 +1,79 @@
+---
+title: "Docker vs Podman: Choosing the Right Container Tool"
+excerpt: "Compare Docker and Podman workflows, rootless operation, Compose support, daemon architecture, and practical migration tradeoffs."
+date: "2026-11-02"
+author: "TechSilo"
+tags: ["docker", "podman", "containers"]
+---
+
+Docker and Podman both help build, run, and manage OCI-compatible container images. Their command-line experience overlaps, but their process models and operational defaults differ.
+
+## Quick comparison
+
+| Question | Docker | Podman |
+| --- | --- | --- |
+| Core architecture | Docker CLI commonly talks to a background daemon | Daemonless primary CLI design |
+| Rootless operation | Available with configuration | Rootless workflows are a major focus |
+| Image formats | OCI and Docker formats | OCI and Docker formats |
+| Compose-style workloads | Docker Compose | Podman Compose or compatible alternatives, depending on installation |
+| Kubernetes workflows | Container ecosystem integrations | Can generate or consume Kubernetes-oriented definitions in supported workflows |
+
+Exact features depend on the installed version and platform. Avoid assuming commands and networking behavior are identical.
+
+## Basic commands
+
+A Docker example:
+
+```bash
+docker pull nginx:alpine
+docker run --rm -p 8080:80 nginx:alpine
+```
+
+The analogous Podman commands are often:
+
+```bash
+podman pull nginx:alpine
+podman run --rm -p 8080:80 nginx:alpine
+```
+
+Open `http://localhost:8080` to confirm your selected runtime serves the container. Use Ctrl+C to stop this foreground example.
+
+## Understanding the daemon difference
+
+Docker normally relies on a daemon that manages containers. Podman launches containers without a continuously running central daemon for its basic CLI operations. Neither architecture makes a deployment automatically secure or insecure.
+
+Podman frequently supports rootless Linux containers, limiting privileges of the container engine process. Docker also supports rootless mode. In both cases, container workloads still need least privilege, updates, network controls, and appropriately scoped volumes.
+
+## Build your own image
+
+A basic `Containerfile` (also recognized as `Dockerfile` by many tools):
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY server.js ./
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+This is a **minimal illustration**: `server.js` must be a real file, dependencies must match the lockfile, and an actual Next.js application usually requires additional build artifacts or a multistage build.
+
+Both engines can build compatible images, but not every build or runtime flag behaves identically.
+
+## Common migration concerns
+
+- **Compose:** `docker compose` and `podman compose` may use different providers or configurations; verify the implementation installed on your machine.
+- **Networking:** Rootless port binding, container DNS, and host access can behave differently.
+- **Volumes:** Ownership and SELinux labels can affect mounted directories, especially on Linux.
+- **Sockets and CI:** Tools expecting `/var/run/docker.sock` may require configuration changes rather than a simple command alias.
+- **Desktop platforms:** Docker Desktop and Podman machine/desktop tooling introduce another virtualization layer.
+
+## Which one should you choose?
+
+Choose **Docker** when your team already has Docker tooling, a mature Compose setup, and broad third-party integration requirements. Choose **Podman** when your Linux workflow prioritizes daemonless operation or rootless containers and you can validate your networking and orchestration requirements.
+
+The best decision is an experiment: build the same image, run the same service, test permissions and networking, and compare operational complexity.
+
+See TechSilo's [Docker Commands Cheat Sheet](/blog/docker-commands-cheat-sheet-mopzwwa6) for commands you can use in either workflow with the appropriate engine CLI.
