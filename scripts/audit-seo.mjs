@@ -36,6 +36,19 @@ const registry = read('lib/seo/tool-registry.ts')
 const usecases = read('lib/seo/tool-use-cases.ts')
 const paths = (text) => [...text.matchAll(/path:\s*'(\/tools\/[^']+)'/g)].map(m => m[1])
 const expected = new Set(['/', '/blog', '/tools', '/newsletter', ...paths(registry), ...paths(usecases), ...posts.map(p => '/blog/' + p.slug)].map(p => base + p))
+
+const oldSitemapArgument = process.argv.find(arg => arg.startsWith('--previous-sitemap='))
+if (oldSitemapArgument) {
+  const archivePath = oldSitemapArgument.slice('--previous-sitemap='.length)
+  try {
+    const oldXml = fs.readFileSync(archivePath, 'utf8')
+    const historical = new Set([...oldXml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m => m[1].trim().replace(/&amp;/g, '&')))
+    const missingBlogUrls = [...historical].filter(url => url.includes('/blog/') && !expected.has(url))
+    console.log('Historical sitemap URLs:', historical.size, '| blog URLs absent from current repository:', missingBlogUrls.length)
+    for (const url of missingBlogUrls) warnings.push('Needs restore, redirect, or confirmed 404: ' + url)
+  } catch (error) { issues.push('Could not read previous sitemap: ' + error.message) }
+}
+
 console.log('TechSilo SEO audit | posts:', posts.length, '| expected sitemap URLs:', expected.size)
 console.log('Local issues:', issues.length, '| review items:', warnings.length)
 for (const issue of issues) console.log('ERROR', issue)
