@@ -1,0 +1,75 @@
+---
+title: "Understanding Virtual DOM Diffing in React"
+excerpt: "How React compares render output, uses element identity and keys, and decides whether to preserve or reset component state."
+date: "2026-11-02"
+author: "TechSilo"
+tags: ["react", "frontend", "performance"]
+---
+
+When a React component renders, it describes what the UI should look like next. React compares that description with the previous render and commits the necessary changes to the actual environment—typically the browser DOM.
+
+People often call this **Virtual DOM diffing**, but thinking in terms of **element identity and reconciliation** is more useful than imagining React always comparing two full HTML trees.
+
+## What happens during an update?
+
+1. A state or prop change schedules React work.
+2. React calls the relevant components to compute new render output.
+3. React reconciles child elements, matching them by type, position, and (in lists) key.
+4. React commits the required updates; effects run according to their respective lifecycle timing.
+
+A render is not the same as a DOM mutation. React can call a component and decide that no visible DOM change is needed.
+
+## Why keys matter
+
+```jsx
+function Tasks({ tasks }) {
+  return (
+    <ul>
+      {tasks.map(task => (
+        <li key={task.id}>{task.label}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Stable keys allow React to track items when the list is reordered. Using an array index as a key can attach state to the wrong list entry when items move, are inserted, or are removed.
+
+For example, imagine rows with local checkbox state. If you use their positions as keys, deleting the first row may cause a surviving row to inherit the previous row's state.
+
+## Component identity controls state preservation
+
+```jsx
+function Profile({ accountId }) {
+  return <Editor key={accountId} />;
+}
+```
+
+Here changing `accountId` changes the Editor's key. React treats the new element as a different instance and resets the old Editor's local state. This can be intentional when switching between records.
+
+Removing a component from a position, changing its type, or changing its key can also reset state. Conversely, preserving the same identity usually preserves state.
+
+## Do you need to optimize every render?
+
+No. Start by measuring an actual slow interaction with React DevTools Profiler. If repeated work is expensive, consider:
+
+- Keeping state as close as practical to the UI that uses it.
+- Breaking large components into smaller responsibility boundaries.
+- Using `memo` when props are stable and profiling demonstrates a benefit.
+- Using `useMemo` for expensive calculations, not for every array or object.
+
+Memoization is an optimization, not a guarantee that a component never renders.
+
+## Common misconceptions
+
+**"React rebuilds the entire DOM on every update."** False: rendering and committing are distinct, and React minimizes unnecessary actual mutations.
+
+**"Keys only remove console warnings."** False: keys help control component identity, especially when lists reorder.
+
+**"Virtual DOM automatically makes every app fast."** False: large component trees, expensive calculations, and unnecessary effects can still cause performance issues.
+
+**"The rendered order doesn't matter."** It matters for identity when keys are absent, and visual reordering does not change semantic DOM order.
+
+## Practical takeaway
+
+When diagnosing a stale input, wrong row state, or a component resetting unexpectedly, inspect the **element type, key, and location in the tree** before introducing memoization. For related framework decisions, read [Server Components vs Client Components](/blog/server-components-vs-client-components-choosing-the-right-ap-mr83g1a8).
