@@ -108,7 +108,7 @@ export default async function BlogPostPage({
     `https://www.techsilo.world/blog/${encodeURIComponent(slug)}`
 
   const imageUrl =
-    `https://www.techsilo.world/og/blog-${encodeURIComponent(slug)}.png`
+    'https://www.techsilo.world/og/default.svg'
 
   const jsonLd = serializeJsonLd(
     generateBlogPostingSchema({
