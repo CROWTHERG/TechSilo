@@ -1,0 +1,85 @@
+---
+title: "Troubleshooting CORS Errors in Production: Step-by-Step Guide"
+excerpt: "Diagnose missing CORS headers, blocked OPTIONS preflights, proxy errors, and credential mismatches without weakening API security."
+date: "2026-11-02"
+author: "TechSilo"
+tags: ["cors", "debugging", "api"]
+---
+
+A CORS error often appears in the browser console as:
+
+```text
+Access to fetch at 'https://api.example.com/data'
+from origin 'https://app.example.com' has been blocked by CORS policy
+```
+
+This message means that the browser did not receive permissions needed to expose the response to JavaScript. It does **not** always mean the backend request never reached your server.
+
+## Step 1: Reproduce and inspect the network request
+
+Open browser DevTools → Network, enable **Preserve log**, and retry. Inspect the request URL, method, `Origin` header, and response status. Look for an `OPTIONS` request immediately before the intended request.
+
+Also check for redirects: an authentication gateway or hosting platform may redirect a preflight to a login page, which can break the CORS flow.
+
+## Step 2: Check preflight behavior
+
+A request with JSON content or an `Authorization` header often needs a preflight.
+
+```bash
+curl -i -X OPTIONS "https://api.example.com/data" \
+  -H "Origin: https://app.example.com" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: content-type,authorization"
+```
+
+The API should return an appropriate successful preflight response with the allowed origin, method, and request headers. If the result is `404`, `405`, `500`, or a redirect, fix the route, reverse proxy, or middleware ordering.
+
+## Step 3: Inspect the actual response
+
+```bash
+curl -i "https://api.example.com/data" \
+  -H "Origin: https://app.example.com"
+```
+
+The response should include the matching `Access-Control-Allow-Origin` value. If credentials are involved, it must also provide the appropriate credential permission. A wildcard origin cannot be used for browser requests that include credentials.
+
+## Step 4: Check the origin exactly
+
+The following are not interchangeable:
+
+```text
+https://example.com
+https://www.example.com
+http://example.com
+https://example.com:3000
+```
+
+Whitelist the precise scheme, host, and port of your production frontend. Avoid an unrestricted wildcard merely to make the warning disappear.
+
+## Step 5: Look beyond your application code
+
+A route can behave differently behind a CDN, reverse proxy, firewall, or hosting platform.
+
+- Does the proxy forward `OPTIONS` requests?
+- Are CORS headers present on **error responses**, including 401 and 500?
+- Does the CDN cache a response intended for another origin?
+- Does a redirect change the scheme or hostname?
+- Did an environment variable retain a staging-domain allowlist?
+
+If responses vary according to the requesting origin, make sure caches handle that variation correctly—for example, by respecting `Vary: Origin`.
+
+## Step 6: Distinguish CORS from authentication
+
+An expired session may return `401` or redirect to login; the browser might show only a CORS error if that error response omits CORS headers. First diagnose the underlying authentication failure.
+
+CORS is **not** API protection: malicious clients outside browsers can make HTTP requests regardless of these headers.
+
+## Don't use these shortcuts
+
+Disabling browser security, using a public CORS proxy, and reflecting every origin are not production fixes. Address the server or gateway policy instead.
+
+## Final verification
+
+Test from your deployed frontend with an authorized origin and from an intentionally unauthorized origin. Confirm the first succeeds and the second cannot read protected responses, while the API still authenticates and authorizes every sensitive request.
+
+For the configuration side, read the [Practical CORS Security Guide](/blog/practical-cors-configuration-security-guide-msfk7phr).
