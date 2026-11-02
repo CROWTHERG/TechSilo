@@ -24,12 +24,40 @@
     "destination": "/blog/express-vs-fastify-vs-hono-choosing-the-right-nodejs-framewo-moq61ghc"
   },
   {
+    "source": "/blog/console-log-alternatives-for-efficient-debugging-mqrwkgp9",
+    "destination": "/blog/console-log-alternatives-for-efficient-debugging-ms9ug9ru"
+  },
+  {
+    "source": "/blog/console-log-alternatives-for-efficient-debugging-mrk4ivyf",
+    "destination": "/blog/console-log-alternatives-for-efficient-debugging-ms9ug9ru"
+  },
+  {
+    "source": "/blog/console-log-alternatives-for-efficient-debugging-mrmzertx",
+    "destination": "/blog/console-log-alternatives-for-efficient-debugging-ms9ug9ru"
+  },
+  {
+    "source": "/blog/console-log-alternatives-for-efficient-debugging-mroeu4dq",
+    "destination": "/blog/console-log-alternatives-for-efficient-debugging-ms9ug9ru"
+  },
+  {
+    "source": "/blog/console-log-alternatives-for-efficient-debugging-msb9w2dt",
+    "destination": "/blog/console-log-alternatives-for-efficient-debugging-ms9ug9ru"
+  },
+  {
+    "source": "/blog/console-log-alternatives-for-efficient-debugging-mse4ruyd",
+    "destination": "/blog/console-log-alternatives-for-efficient-debugging-ms9ug9ru"
+  },
+  {
     "source": "/blog/cors-error-troubleshooting-guide-fixing-no-access-control-al-mrpua5d7",
     "destination": "/blog/troubleshooting-cors-errors-in-production-a-step-by-step-gui-msif3bmr"
   },
   {
     "source": "/blog/css-architecture-at-scale-a-best-practices-guide-mrvk16g5",
     "destination": "/blog/css-architecture-at-scale-a-best-practices-guide-mr4eo8xv"
+  },
+  {
+    "source": "/blog/css-flexbox-cheat-sheet-mrzucv14",
+    "destination": "/blog/css-flexbox-cheat-sheet-mrwzh470"
   },
   {
     "source": "/blog/css-grid-cheat-sheet-mq9buqx1",
@@ -136,6 +164,18 @@
     "destination": "/blog/practical-security-guide-to-input-validation-strategies-mr79jrip"
   },
   {
+    "source": "/blog/practical-security-guide-to-xss-protection-in-react-mrk4iynu",
+    "destination": "/blog/practical-xss-protection-in-react-mru4mduz"
+  },
+  {
+    "source": "/blog/practical-xss-protection-in-react-mrsp5rag",
+    "destination": "/blog/practical-xss-protection-in-react-mru4mduz"
+  },
+  {
+    "source": "/blog/preventing-sql-injection-a-practical-guide-for-developers-ms6zkvae",
+    "destination": "/blog/preventing-sql-injection-a-practical-guide-mse4rsh3"
+  },
+  {
     "source": "/blog/secure-password-hashing-a-practical-guide-msgznj4j",
     "destination": "/blog/secure-password-hashing-a-practical-guide-mpnbly6a"
   },
@@ -178,6 +218,10 @@
   {
     "source": "/blog/understanding-database-indexing-mqdm5xx5",
     "destination": "/blog/database-indexing-the-missing-piece-mpnwln5b"
+  },
+  {
+    "source": "/blog/understanding-http-caching-headers-mrmzefpt",
+    "destination": "/blog/understanding-http-caching-headers-mrip2wd8"
   },
   {
     "source": "/blog/understanding-service-workers-mrljy5k0",
