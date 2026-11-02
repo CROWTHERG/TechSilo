@@ -91,6 +91,7 @@ export default async function BlogPostPage({
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'UTC',
     },
   )
 
@@ -102,6 +103,7 @@ export default async function BlogPostPage({
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   })
 
   const postUrl =

@@ -47,6 +47,43 @@ function parseFrontmatter(content: string) {
   return { data, body }
 }
 
+
+/** Keep existing editorial summaries; replace template headings with article prose. */
+function toPlainText(value: string): string {
+  return value.replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[\x60*_~]/g, '')
+    .replace(/\s+/g, ' ').trim()
+}
+
+function isWeakSummary(value: string): boolean {
+  return value.length < 75 || /^[=\-_.\s]+$/.test(value) ||
+    /^(?:\d+\.\s*)?(?:what you.ll need|quick reference|quick summary|the problem|the risk|the wrong way|the analogy|the fix|the tip|the vulnerability|common errors|next steps)(?:\b|:)/i.test(value)
+}
+
+function getArticleExcerpt(rawExcerpt: unknown, body: string, title: string): string {
+  const original = toPlainText(typeof rawExcerpt === 'string' ? rawExcerpt : '')
+  if (!isWeakSummary(original)) return original
+
+  let inCodeBlock = false
+  for (const rawLine of body.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (line.startsWith('\x60\x60\x60') || line.startsWith('~~~')) {
+      inCodeBlock = !inCodeBlock
+      continue
+    }
+    if (inCodeBlock || !line || /^(?:[#>|]|[-*]\s|\d+\.\s|\|)/.test(line) || /^[=\-_*]{4,}$/.test(line)) continue
+    const candidate = toPlainText(line)
+    if (!isWeakSummary(candidate)) {
+      const slice = candidate.slice(0, 190)
+      const end = slice.lastIndexOf(' ')
+      return candidate.length > 190 ? slice.slice(0, end > 130 ? end : 190).trimEnd() + '…' : candidate
+    }
+  }
+  return original.length > 25 ? original : 'Read ' + title + ' on TechSilo for developer-focused guidance and examples.'
+}
+
 export function getAllPosts(): BlogPost[] {
   if (!fs.existsSync(postsDirectory)) {
     return []
@@ -68,7 +105,7 @@ export function getAllPosts(): BlogPost[] {
       return {
         slug,
         title: data.title || 'Untitled',
-        excerpt: data.excerpt || body.slice(0, 200).replace(/[#*`]/g, '') + '...',
+        excerpt: getArticleExcerpt(data.excerpt, body, data.title || 'Untitled'),,
         date: data.date || new Date().toISOString().split('T')[0],
         author: data.author || 'TechSilo',
         tags: data.tags || [],
@@ -109,7 +146,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     return {
       slug,
       title: data.title || 'Untitled',
-      excerpt: data.excerpt || body.slice(0, 200).replace(/[#*`]/g, '') + '...',
+      excerpt: getArticleExcerpt(data.excerpt, body, data.title || 'Untitled'),,
       date: data.date || new Date().toISOString().split('T')[0],
       author: data.author || 'TechSilo',
       tags: data.tags || [],
