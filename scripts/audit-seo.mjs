@@ -37,6 +37,21 @@ const usecases = read('lib/seo/tool-use-cases.ts')
 const paths = (text) => [...text.matchAll(/path:\s*'(\/tools\/[^']+)'/g)].map(m => m[1])
 const expected = new Set(['/', '/blog', '/tools', '/newsletter', ...paths(registry), ...paths(usecases), ...posts.map(p => '/blog/' + p.slug)].map(p => base + p))
 
+const legacyRedirects = JSON.parse(read('data/seo/legacy-blog-redirects.json'))
+const redirectSources = new Set()
+for (const { source, destination } of legacyRedirects) {
+  if (!source?.startsWith('/blog/') || !destination?.startsWith('/blog/')) {
+    issues.push('Invalid legacy blog redirect: ' + JSON.stringify({ source, destination }))
+    continue
+  }
+  if (redirectSources.has(source)) issues.push('Duplicate legacy redirect source: ' + source)
+  redirectSources.add(source)
+  if (slugs.has(source.slice('/blog/'.length))) issues.push('Legacy redirect would override live article: ' + source)
+  if (!slugs.has(destination.slice('/blog/'.length))) issues.push('Legacy redirect target does not exist: ' + destination)
+  if (source === destination) issues.push('Legacy redirect loop: ' + source)
+}
+console.log('Legacy blog redirects validated:', legacyRedirects.length)
+
 const oldSitemapArgument = process.argv.find(arg => arg.startsWith('--previous-sitemap='))
 if (oldSitemapArgument) {
   const archivePath = oldSitemapArgument.slice('--previous-sitemap='.length)

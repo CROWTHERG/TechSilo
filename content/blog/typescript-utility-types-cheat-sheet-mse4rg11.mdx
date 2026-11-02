@@ -1,0 +1,100 @@
+---
+title: "TypeScript Utility Types Cheat Sheet: Pick, Omit, Partial and More"
+excerpt: "Practical examples of TypeScript Partial, Required, Pick, Omit, Record, ReturnType, Awaited, Extract, and Exclude."
+date: "2026-11-02"
+author: "TechSilo"
+tags: ["typescript", "cheat-sheet", "types"]
+---
+
+TypeScript utility types help transform existing type definitions without copying their fields. They operate **at compile time**, so they do not validate API responses or alter JavaScript behavior at runtime.
+
+Start with a shared model:
+
+```typescript
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  active: boolean;
+};
+```
+
+## Transform object properties
+
+| Utility | Meaning | Example |
+| --- | --- | --- |
+| `Partial<T>` | All properties become optional | `Partial<User>` |
+| `Required<T>` | All properties become required | `Required<Partial<User>>` |
+| `Readonly<T>` | Properties become readonly in the type system | `Readonly<User>` |
+| `Pick<T, K>` | Keep selected keys | `Pick<User, 'id' \| 'name'>` |
+| `Omit<T, K>` | Remove selected keys | `Omit<User, 'email'>` |
+| `Record<K, V>` | Map keys to a value type | `Record<string, number>` |
+
+```typescript
+type CreateUser = Pick<User, 'name' | 'email'>;
+type UserUpdate = Partial<Omit<User, 'id'>>;
+type UserSummary = Readonly<Pick<User, 'id' | 'name'>>;
+
+const counts: Record<'success' | 'failure', number> = {
+  success: 2,
+  failure: 0,
+};
+```
+
+`Readonly<T>` is enforced by TypeScript's type checker; it does not deep-freeze the runtime object.
+
+## Extract useful types from functions
+
+```typescript
+function makeConfig(port: number, debug = false) {
+  return { port, debug };
+}
+
+type Config = ReturnType<typeof makeConfig>;
+type ConfigArgs = Parameters<typeof makeConfig>;
+```
+
+`Config` describes the returned object, while `ConfigArgs` is the parameter tuple. For constructors, `ConstructorParameters<T>` and `InstanceType<T>` provide related transformations.
+
+## Working with promises
+
+```typescript
+async function loadNames(): Promise<string[]> {
+  return ['Ada', 'Lin'];
+}
+
+type Names = Awaited<ReturnType<typeof loadNames>>;
+// string[]
+```
+
+`Awaited<T>` recursively unwraps promise-like types. That makes it useful when an API function returns nested asynchronous values.
+
+## Filter union members
+
+```typescript
+type ResponseState = 'idle' | 'loading' | 'success' | 'error';
+
+type FinalState = Extract<ResponseState, 'success' | 'error'>;
+type ActiveState = Exclude<ResponseState, 'idle'>;
+```
+
+`Extract` keeps members assignable to the filter; `Exclude` removes them. Both are conditional-type helpers.
+
+## Null handling
+
+```typescript
+type MaybeName = string | null | undefined;
+type Name = NonNullable<MaybeName>; // string
+```
+
+`NonNullable<T>` removes `null` and `undefined` from a type, but it does not prevent those values arriving at runtime.
+
+## Common pitfalls
+
+- **Assuming utility types validate external JSON.** They cannot; use runtime schema checks for untrusted data.
+- **Using `Partial` for every update.** Some fields must be present together; model those constraints explicitly.
+- **Forgetting optional property semantics.** `foo?: string` and `foo: string | undefined` are not always interchangeable.
+- **Assuming `Omit` removes an object's property.** It changes the static type, not the runtime value.
+- **Using wide `Record<string, any>` types.** Prefer known keys and `unknown` where appropriate.
+
+Build utility types around clear domain models, not just to avoid writing a few lines. For type-narrowing errors, see [Troubleshooting TypeScript Value Spreading](/blog/troubleshooting-typescript-any-type-spreading-msif3rsg).

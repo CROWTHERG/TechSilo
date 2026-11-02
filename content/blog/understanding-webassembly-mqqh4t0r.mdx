@@ -1,0 +1,69 @@
+---
+title: "Understanding WebAssembly: When and How to Use Wasm"
+excerpt: "Understand WebAssembly modules, JavaScript integration, browser sandboxing, and the workloads where Wasm helps performance."
+date: "2026-11-02"
+author: "TechSilo"
+tags: ["webassembly", "javascript", "performance"]
+---
+
+WebAssembly, often shortened to **Wasm**, is a portable binary instruction format that can execute inside supported browsers and other runtimes. It is not a replacement for JavaScript; it is a complementary way to run code that benefits from compilation, portability, or reuse of existing libraries.
+
+## What actually runs?
+
+A Wasm file contains compiled instructions plus imports and exports. The host—such as a browser—provides the surrounding capabilities. By default, Wasm cannot freely read files or contact the network; access comes through explicitly provided host interfaces.
+
+Common source languages include Rust, C, and C++, although the bytecode format is independent of any one language.
+
+## Load a module from JavaScript
+
+```javascript
+async function loadModule() {
+  const response = await fetch('/math.wasm');
+  if (!response.ok) throw new Error('Failed to fetch Wasm module');
+
+  const bytes = await response.arrayBuffer();
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  return instance.exports;
+}
+
+const exports = await loadModule();
+console.log(exports);
+```
+
+The example assumes a valid compiled `math.wasm` file exists at that path. Which functions appear in `instance.exports` depends on how the module was compiled.
+
+Many projects use `WebAssembly.instantiateStreaming()` when the server serves the correct `application/wasm` MIME type. The `arrayBuffer()` path above is a simpler fallback for demonstrations.
+
+## When Wasm is a good fit
+
+- **Image and audio processing:** reusable algorithms with large numeric workloads.
+- **Compression and parsing:** optimized libraries that already exist in native languages.
+- **Scientific computing:** computation-heavy loops and matrix operations.
+- **Cross-platform engines:** share components between web and non-browser applications.
+
+Wasm does not automatically outperform JavaScript. Data conversion and calls across the JS/Wasm boundary have costs. For DOM-heavy applications, JavaScript still plays a central role.
+
+## Understand memory
+
+Many Wasm modules use a `WebAssembly.Memory` object, exposing a linear array of bytes. JavaScript can access this with typed arrays:
+
+```javascript
+const memory = new WebAssembly.Memory({ initial: 1 });
+const bytes = new Uint8Array(memory.buffer);
+bytes[0] = 42;
+console.log(bytes[0]); // 42
+```
+
+This creates a memory object, **not** a full Wasm program. A compiled module can import memory or export its own memory, depending on its design.
+
+## Deployment considerations
+
+Serve `.wasm` with the proper content type, cache versioned assets, and test in the browsers you support. Some libraries require additional JavaScript glue code or bundler configuration. Multithreaded Wasm depends on security and browser requirements beyond basic Wasm support.
+
+If you use untrusted modules, review their imported capabilities: sandboxing helps, but a module can still misuse any host functions you explicitly expose.
+
+## How to decide
+
+First measure the slow operation using the browser profiler. Prototype the same workload in JavaScript and Wasm, including conversion time. Choose Wasm if it produces a **measured**, maintainable improvement or unlocks a library you could not otherwise use.
+
+For adjacent browser-performance guidance, read [Image Optimization for Web](/blog/image-optimization-for-web-a-best-practices-guide-mr83fv68).

@@ -1,0 +1,96 @@
+---
+title: "Practical CORS Configuration Security Guide for APIs"
+excerpt: "Secure cross-origin browser requests with explicit origin allowlists, correct preflight handling, and credential rules."
+date: "2026-11-02"
+author: "TechSilo"
+tags: ["security", "cors", "nodejs"]
+---
+
+Cross-Origin Resource Sharing (**CORS**) tells browsers which origins may read a server's responses from a different origin. It is a browser security mechanism—not a substitute for authentication, authorization, or CSRF defenses.
+
+## Start with the origin, not the URL path
+
+An origin consists of a scheme, hostname, and port. These are different origins:
+
+```text
+https://app.example.com
+https://api.example.com
+http://app.example.com
+https://app.example.com:8443
+```
+
+If a frontend hosted at `https://app.example.com` calls `https://api.example.com`, the API may need to opt in to that frontend's origin.
+
+## Express configuration with an allowlist
+
+Install the middleware:
+
+```bash
+npm install express cors
+```
+
+```javascript
+import express from 'express';
+import cors from 'cors';
+
+const app = express();
+const allowedOrigins = new Set([
+  'https://app.example.com',
+  'https://admin.example.com',
+]);
+
+app.use(cors({
+  origin(origin, callback) {
+    // No Origin header usually means a non-browser or same-origin request.
+    // It does not prove the request is trusted.
+    callback(null, Boolean(origin && allowedOrigins.has(origin)));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
+app.get('/api/profile', (req, res) => res.json({ ok: true }));
+app.listen(3000);
+```
+
+A disallowed browser origin receives no matching `Access-Control-Allow-Origin` header, so the browser blocks JavaScript from reading the response. **The server may still execute the request.** Protect sensitive endpoints independently.
+
+## Preflight requests
+
+For some cross-origin requests, browsers send an `OPTIONS` preflight first:
+
+```http
+OPTIONS /api/profile HTTP/1.1
+Origin: https://app.example.com
+Access-Control-Request-Method: PUT
+Access-Control-Request-Headers: authorization
+```
+
+The response must permit the origin, method, and requested headers. The `cors` middleware can handle standard preflight requests when installed for the route; ensure a proxy or API gateway does not block `OPTIONS`.
+
+## Cookies and credentials
+
+When an application sends cross-origin credentials, a wildcard origin `*` is not accepted for credentialed browser reads. Return a specific allowed origin and `Access-Control-Allow-Credentials: true`, and configure browser requests appropriately.
+
+For cross-site cookies, modern browsers enforce cookie rules such as `SameSite=None; Secure` where applicable. Third-party cookie restrictions may still prevent a session cookie from being sent. Do not loosen cookie security merely to silence a CORS error.
+
+## Security checklist
+
+- Allow only controlled HTTPS origins in production.
+- Avoid mirroring arbitrary `Origin` values.
+- Require authorization on private API routes.
+- Validate inputs even when the origin is allowed.
+- Apply CSRF protection to state-changing cookie-authenticated requests.
+- Consider `Vary: Origin` when responses vary by origin and pass through shared caches.
+
+## Test the actual response
+
+```bash
+curl -i -H "Origin: https://app.example.com" http://localhost:3000/api/profile
+curl -i -H "Origin: https://untrusted.example" http://localhost:3000/api/profile
+```
+
+Check whether the first response allows your frontend and the second lacks an allowed origin. Remember that `curl` itself does not enforce browser CORS restrictions.
+
+For a systematic debugging workflow, see [Troubleshooting CORS Errors in Production](/blog/troubleshooting-cors-errors-in-production-a-step-by-step-gui-msif3bmr).
