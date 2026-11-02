@@ -49,7 +49,7 @@ export function serializeJsonLd(
 ): string {
   return JSON.stringify(
     schemas.length === 1 ? schemas[0] : schemas
-  )
+  ).replace(/</g, '\\u003c')
 }
 
 /**
@@ -89,7 +89,7 @@ export function generateMetadata({
   return {
     metadataBase: new URL(siteUrl),
 
-    title: `${title} | TechSilo`,
+    title,
 
     description,
 
