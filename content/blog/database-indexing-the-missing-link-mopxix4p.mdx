@@ -1,0 +1,25 @@
+---
+title: "Database Indexing: The Missing Link"
+excerpt: "As a senior dev, you've likely worked with databases, but maybe never quite grasped indexing strategies. It's time to change that. Think of indexing like a phonebook: it helps you find specific data q..."
+date: "2026-05-03"
+author: "TechSilo"
+tags: ["deep-dive", "learning"]
+generated: true
+template: "deep-dive"
+topic: "database indexing strategies"
+generatedAt: "2026-05-03 16:32:30"
+---
+
+As a senior dev, you've likely worked with databases, but maybe never quite grasped indexing strategies. **It's time to change that**. Think of indexing like a phonebook: it helps you find specific data quickly.
+
+The concept that makes indexing click is **reducing the number of rows to scan**. Imagine searching a huge library without a catalog - you'd have to check every book. A good index is like a catalog that points you directly to the right book. This saves time and improves performance.
+
+A common analogy is **a dictionary**: an index is like the word list at the back, helping you find a specific word quickly. Where people get confused is thinking indexes are only for **unique** values, but they can be used for **non-unique** values too. For example, an index on a "country" column can speed up queries even if there are many rows for each country.
+
+One practical use of indexing is **improving query performance**. Suppose you have an e-commerce database with a "products" table and you often query by "category". Creating an index on the "category" column can significantly speed up these queries. **Use the EXPLAIN command** to see the query execution plan and identify where an index can help.
+
+**B-tree indexes** are a common type, suitable for range queries (e.g., "find all products with price between 10 and 20"). **Hash indexes** are better for equality queries (e.g., "find all products with category 'electronics'"). **Composite indexes** combine multiple columns, useful for queries with multiple conditions.
+
+Don't over-index, as this can **slow down write operations**. Indexes need to be updated when data changes, so **too many indexes can be a bad thing**. Use indexing strategically, focusing on columns used in **WHERE**, **JOIN**, and **ORDER BY** clauses.
+
+In summary, **indexing is about reducing the number of rows to scan**, and a good index is like a catalog that points you directly to the right data. By understanding indexing strategies and using them effectively, you can **improve query performance** and make your database more efficient.

@@ -1,0 +1,75 @@
+---
+title: "Setting Up Docker for Local Development"
+excerpt: "1. What you'll need
+To set up Docker for local development, you'll need a computer with a 64-bit operating system (Windows 10 or macOS 10.13 or later), at least 4 GB of RAM, and a compatible processor..."
+date: "2026-07-05"
+author: "TechSilo"
+tags: ["setup", "tutorial", "guide"]
+generated: true
+template: "setup-guide"
+topic: "Docker for local development"
+generatedAt: "2026-07-05 19:01:43"
+---
+
+## 1. **What you'll need**
+To set up Docker for local development, you'll need a computer with a 64-bit operating system (Windows 10 or macOS 10.13 or later), at least 4 GB of RAM, and a compatible processor. You'll also need to download and install **Docker Desktop** (version 4.12.0 or later) from the official Docker website. Ensure you have a code editor or IDE of your choice installed.
+
+## 2. **Step 1: Install Docker Desktop**
+Download the Docker Desktop installer from the official Docker website and follow the installation prompts. On Windows, run the `Docker Desktop Installer.exe` file and follow the installation wizard. On macOS, open the `Docker.dmg` file and drag the Docker icon to the Applications folder. This step is crucial because Docker Desktop provides a graphical user interface for managing Docker containers and images.
+
+## 3. **Step 2: Launch Docker Desktop and Configure**
+Launch Docker Desktop and wait for it to initialize. You'll see a whale icon in your system tray (Windows) or menu bar (macOS). Click on the icon and select **Settings**. In the **General** tab, ensure that **Use WSL 2 instead of Hyper-V** is checked (Windows) or **Use gRPC FUSE for file sharing** is checked (macOS). This configuration improves performance and allows for smoother file sharing between your host machine and Docker containers.
+
+## 4. **Step 3: Create a Dockerfile**
+Create a new file named `Dockerfile` in your project directory. This file contains instructions for building a Docker image. For example, if you're developing a Node.js application, your `Dockerfile` might look like this:
+```dockerfile
+# Use an official Node.js image as a base
+FROM node:16
+
+# Set the working directory to /app
+WORKDIR /app
+
+# Copy the package*.json files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy the application code
+COPY . .
+
+# Expose the port
+EXPOSE 3000
+
+# Run the command to start the development server
+CMD [ "npm", "start" ]
+```
+This `Dockerfile` tells Docker to create an image with Node.js 16, install dependencies, copy the application code, and expose port 3000.
+
+## 5. **Step 4: Build the Docker Image**
+Open a terminal or command prompt, navigate to your project directory, and run the following command to build the Docker image:
+```bash
+docker build -t my-node-app .
+```
+This command tells Docker to build an image with the tag `my-node-app` using the instructions in the `Dockerfile`. The `.` at the end of the command specifies the current directory as the build context.
+
+## 6. **Step 5: Run the Docker Container**
+Run the following command to start a new container from the `my-node-app` image:
+```bash
+docker run -p 3000:3000 my-node-app
+```
+This command tells Docker to start a new container from the `my-node-app` image, map port 3000 on the host machine to port 3000 in the container, and run the command specified in the `Dockerfile` (in this case, `npm start`).
+
+## 7. **Verify it works**
+Open a web browser and navigate to `http://localhost:3000`. You should see your Node.js application running. If you don't see your application, check the Docker container logs by running `docker logs -f <container_id>` (replace `<container_id>` with the actual ID of the container).
+
+## 8. **Common errors**
+* **Error: Unable to find image 'node:16' locally**: This error occurs when Docker can't find the `node:16` image locally. To fix this, run `docker pull node:16` to download the image from Docker Hub.
+* **Error: Port 3000 is already in use**: This error occurs when another process is using port 3000. To fix this, use a different port number in the `Dockerfile` and the `docker run` command (e.g., `EXPOSE 3001` and `docker run -p 3001:3001 my-node-app`).
+
+## 9. **Next steps**
+Now that you have Docker set up for local development, you can start exploring more advanced features, such as:
+* Using Docker Compose to manage multiple containers
+* Creating a `docker-compose.yml` file to define services and dependencies
+* Using Docker Volumes to persist data between container restarts
+* Pushing your Docker image to Docker Hub or another registry for deployment to a cloud platform.

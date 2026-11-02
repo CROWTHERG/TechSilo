@@ -1,0 +1,65 @@
+---
+title: "Mastering Git Commit Messages and Branching"
+excerpt: "====================================================="
+date: "2026-05-06"
+author: "TechSilo"
+tags: ["best-practices", "coding", "guide"]
+generated: true
+template: "best-practices"
+topic: "Git commit messages and branching"
+generatedAt: "2026-05-06 14:20:48"
+---
+
+=====================================================
+
+### **The Wrong Way**
+A common bad practice is using vague commit messages and not following a consistent branching strategy. For example:
+```bash
+git commit -m "fixed stuff"
+```
+This commit message does not provide any meaningful information about the changes made.
+
+### **Why It's Wrong**
+Using vague commit messages can lead to difficulties in tracking changes and debugging issues. It can also cause performance issues when trying to revert or cherry-pick commits. Additionally, not following a consistent branching strategy can lead to merge conflicts and security vulnerabilities.
+
+### **The Right Way**
+A better approach is to use descriptive commit messages and follow a consistent branching strategy. For example:
+```bash
+git commit -m "fix: resolved issue with login functionality"
+```
+This commit message clearly describes the changes made and follows the conventional commit message format.
+
+### **5 Best Practices**
+Here are five best practices for Git commit messages and branching:
+
+1. **Use descriptive commit messages**: Use the imperative mood (e.g., "fix" instead of "fixed") and include a brief description of the changes made.
+```bash
+git commit -m "feat: added new feature for user profiles"
+```
+2. **Follow a consistent branching strategy**: Use a branching model like Git Flow or GitHub Flow to manage feature branches, release branches, and hotfixes.
+```bash
+git checkout -b feature/new-feature
+```
+3. **Use semantic commit messages**: Use a format like `type: brief description` to categorize commits (e.g., `fix`, `feat`, `docs`, etc.).
+```bash
+git commit -m "docs: updated README with new instructions"
+```
+4. **Keep commit history clean**: Use `git rebase` to squash unnecessary commits and keep the commit history linear.
+```bash
+git rebase -i HEAD~3
+```
+5. **Use protective branches**: Use branch permissions and protection rules to prevent unauthorized pushes to sensitive branches (e.g., `main` or `release`).
+```bash
+git push origin -u main --force-with-lease
+```
+
+### **Quick Checklist**
+Before shipping, make sure to:
+* Use descriptive commit messages
+* Follow a consistent branching strategy
+* Use semantic commit messages
+* Keep commit history clean
+* Use protective branches
+* Test and review code changes thoroughly
+* Verify branch permissions and protection rules are in place
+* Use `git status` and `git log` to review changes before pushing to remote repositories.

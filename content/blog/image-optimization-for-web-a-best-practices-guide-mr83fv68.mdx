@@ -1,0 +1,83 @@
+---
+title: "Image Optimization for Web: A Best Practices Guide"
+excerpt: "1. The Wrong Way
+A common bad practice is to upload large, uncompressed images directly to a website without any optimization. For example, using HTML like this:
+```html
+<img src="large-image.jpg" alt..."
+date: "2026-07-05"
+author: "TechSilo"
+tags: ["best-practices", "coding", "guide"]
+generated: true
+template: "best-practices"
+topic: "image optimization for web"
+generatedAt: "2026-07-05 18:57:21"
+---
+
+## 1. **The Wrong Way**
+A common bad practice is to upload large, uncompressed images directly to a website without any optimization. For example, using HTML like this:
+```html
+<img src="large-image.jpg" alt="Large Image">
+```
+Assuming `large-image.jpg` is a 2MB file, this can significantly slow down page loading times.
+
+## 2. **Why It's Wrong**
+This approach causes several problems: 
+- **Performance issues**: Large images increase page load times, leading to a poor user experience.
+- **Security risks**: Unoptimized images can be used to hide malicious code, such as steganography attacks.
+- **Maintainability concerns**: Uncompressed images take up more storage space, making backups and updates more difficult.
+
+## 3. **The Right Way**
+Instead, use a library like `sharp` in Node.js to compress images before uploading them:
+```javascript
+const sharp = require('sharp');
+
+sharp('large-image.jpg')
+  .jpeg({ quality: 80 })
+  .toFile('optimized-image.jpg', (err, info) => {
+    if (err) console.log(err);
+    console.log(info);
+  });
+```
+This reduces the file size while maintaining acceptable quality.
+
+## 4. **5 Best Practices**
+Here are five best practices for image optimization:
+1. **Use image compression libraries**: Libraries like `sharp` (Node.js) or `Pillow` (Python) can significantly reduce image file sizes.
+   ```javascript
+const sharp = require('sharp');
+sharp('image.jpg').jpeg({ quality: 80 }).toFile('optimized.jpg');
+```
+2. **Specify image dimensions**: Always specify `width` and `height` attributes in HTML to prevent layout shifts.
+   ```html
+<img src="image.jpg" alt="Image" width="800" height="600">
+```
+3. **Use lazy loading**: Load images only when they come into view to improve page load times.
+   ```javascript
+const observer = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting) {
+    const img = entries[0].target;
+    img.src = img.dataset.src;
+  }
+}, { threshold: 1.0 });
+observer.observe(document.querySelector('img'));
+```
+4. **Optimize for different devices**: Use `srcset` and `sizes` attributes to provide different image sizes for various devices.
+   ```html
+<img src="image.jpg" srcset="image-small.jpg 480w, image-medium.jpg 800w, image-large.jpg 1200w" sizes="(max-width: 600px) 100vw, (max-width: 800px) 50vw, 25vw" alt="Image">
+```
+5. **Use WebP images**: WebP images often have better compression than JPEG or PNG, reducing file sizes.
+   ```html
+<picture>
+  <source type="image/webp" srcset="image.webp">
+  <img src="image.jpg" alt="Image">
+</picture>
+```
+
+## 5. **Quick Checklist**
+Before shipping, make sure to:
+* Compress images using a library like `sharp`
+* Specify image dimensions in HTML
+* Use lazy loading for non-essential images
+* Optimize images for different devices using `srcset` and `sizes`
+* Use WebP images for better compression
+* Test page load times and image rendering on various devices and browsers

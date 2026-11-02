@@ -1,0 +1,52 @@
+---
+title: "Mastering Memory Leaks in Node.js"
+excerpt: "By the end of this tutorial, you'll have a solid understanding of how to identify and fix memory leaks in your Node.js applications, with a working example of a debugged application."
+date: "2026-05-27"
+author: "TechSilo"
+tags: ["tutorial", "how-to"]
+generated: true
+template: "tutorial"
+topic: "debug memory leaks in Node.js"
+generatedAt: "2026-05-27T10:11:46.545Z"
+---
+By the end of this tutorial, you'll have a solid understanding of how to identify and fix memory leaks in your Node.js applications, with a working example of a debugged application.
+
+To start, let's assume you have a Node.js application that's consuming increasing amounts of memory over time, causing performance issues. You've identified the problem, now it's time to fix it. One common approach is to use the **--inspect** flag when running your application, which enables the Chrome DevTools debugger.
+
+Here's an example of how to use the **heapdump** module to take a snapshot of your application's memory usage:
+```javascript
+// Import the heapdump module
+const heapdump = require('heapdump');
+
+// Take a snapshot of the heap
+heapdump.writeSnapshot(function(err, filename) {
+  // Load the snapshot in Chrome DevTools to analyze memory usage
+  console.log(`Snapshot saved to ${filename}`);
+});
+```
+When analyzing the snapshot, look for **retained size** to identify objects that are holding onto large amounts of memory.
+
+A common mistake when debugging memory leaks is to focus solely on the **heap size**, which can be misleading. Instead, focus on the **retained size** of objects to understand what's actually causing the leak. For example:
+```javascript
+// Example of a memory leak due to a retained object
+let bigArray = [];
+for (let i = 0; i < 100000; i++) {
+  bigArray.push(i);
+}
+// Even if we delete the reference, the object may still be retained
+delete bigArray;
+```
+To avoid this mistake, use the **--expose-gc** flag and manually trigger garbage collection to see if the object is still retained.
+
+To further debug the issue, you can use the **clinic** module to analyze your application's memory usage and identify potential leaks:
+```javascript
+// Import the clinic module
+const clinic = require('clinic');
+
+// Create a new clinic instance
+const clinicInstance = clinic.create('my-app');
+
+// Start the clinic instance
+clinicInstance.start();
+```
+Where to go next: check out the **Node.js Documentation** on debugging and the **clinic** module's **GitHub page** for more information on advanced debugging techniques.

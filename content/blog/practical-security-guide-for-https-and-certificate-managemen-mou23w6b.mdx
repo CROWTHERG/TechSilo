@@ -1,0 +1,60 @@
+---
+title: "Practical Security Guide for HTTPS and Certificate Management"
+excerpt: "1. The Risk
+A Man-in-the-Middle (MitM) attack can intercept sensitive data, such as passwords and credit card numbers, by impersonating your server. This can happen when a user connects to your server..."
+date: "2026-05-06"
+author: "TechSilo"
+tags: ["security", "guide", "best-practices"]
+generated: true
+template: "security-guide"
+topic: "HTTPS and certificate management"
+generatedAt: "2026-05-06 13:51:52"
+---
+
+## 1. **The Risk**
+A **Man-in-the-Middle (MitM) attack** can intercept sensitive data, such as passwords and credit card numbers, by impersonating your server. This can happen when a user connects to your server over an insecure HTTP connection.
+
+## 2. **The Vulnerability**
+The following Node.js code example uses the `http` module, which is vulnerable to MitM attacks:
+```javascript
+const http = require('http');
+
+http.createServer((req, res) => {
+  res.writeHead(200, {'Content-Type': 'text/plain'});
+  res.end('Hello World\n');
+}).listen(3000, 'localhost');
+```
+This code creates an HTTP server that listens on port 3000, but it does not use encryption, making it vulnerable to eavesdropping and tampering.
+
+## 3. **The Fix**
+To secure your server, you need to use the `https` module and obtain an SSL/TLS certificate. You can use a library like `express` to simplify the process:
+```javascript
+const express = require('express');
+const https = require('https');
+const fs = require('fs');
+
+const app = express();
+const port = 3000;
+
+const options = {
+  key: fs.readFileSync('privateKey.key'),
+  cert: fs.readFileSync('certificate.crt')
+};
+
+https.createServer(options, app).listen(port, 'localhost');
+```
+In this example, we use the `https` module to create a secure server, and we load the SSL/TLS certificate and private key from files.
+
+## 4. **Checklist**
+Before shipping your application, verify the following:
+* **Certificate validity**: Ensure your certificate is valid and not expired.
+* **Private key security**: Store your private key securely, such as in an environment variable or a secure key store.
+* **HTTPS redirect**: Redirect all HTTP requests to HTTPS to prevent insecure connections.
+* **Certificate chain**: Verify that your certificate chain is complete and correct.
+* **SSL/TLS version**: Ensure you are using a secure SSL/TLS version, such as TLS 1.2 or 1.3.
+
+## 5. **Tools**
+The following tools can help automate HTTPS and certificate management:
+* **Let's Encrypt**: A free certificate authority that provides automated certificate issuance and renewal.
+* **Certbot**: A tool that automates the process of obtaining and renewing SSL/TLS certificates.
+* **SSL Labs**: A tool that provides SSL/TLS configuration testing and analysis to help you identify vulnerabilities.
