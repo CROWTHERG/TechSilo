@@ -23,46 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly' as const,
     },
     {
-      path: '/tools/json-formatter',
-      priority: 0.9,
-      changeFrequency: 'weekly' as const,
-    },
-    {
-      path: '/tools/favicon-converter',
-      priority: 0.85,
-      changeFrequency: 'weekly' as const,
-    },
-    {
-      path: '/tools/ai-code-explainer',
-      priority: 0.85,
-      changeFrequency: 'weekly' as const,
-    },
-    {
-      path: '/tools/ai-proofreader',
-      priority: 0.85,
-      changeFrequency: 'weekly' as const,
-    },
-    {
-      path: '/tools/regex-tester',
-      priority: 0.85,
-      changeFrequency: 'weekly' as const,
-    },
-    {
-      path: '/tools/color-tools',
-      priority: 0.85,
-      changeFrequency: 'weekly' as const,
-    },
-    {
-      path: '/tools/file-converter',
-      priority: 0.85,
-      changeFrequency: 'weekly' as const,
-    },
-    {
-      path: '/tools/music-link-downloader',
-      priority: 0.8,
-      changeFrequency: 'weekly' as const,
-    },
-    {
       path: '/blog',
       priority: 0.85,
       changeFrequency: 'weekly' as const,
@@ -107,7 +67,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((post) => post.slug)
     .map((post) => ({
       url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: new Date(post.date),
+      ...(post.date && !Number.isNaN(Date.parse(post.date))
+        ? { lastModified: new Date(post.date) }
+        : {}),
       changeFrequency: 'monthly' as const,
       priority: 0.75,
     }))
