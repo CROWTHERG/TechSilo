@@ -126,7 +126,7 @@ export const metadata: Metadata = {
 
     images: [
       {
-        url: '/og/homepage.png',
+        url: '/og/default.svg',
         width: 1200,
         height: 630,
         alt: 'TechSilo — Free Developer Tools & Tech Insights',
@@ -142,7 +142,7 @@ export const metadata: Metadata = {
     description:
       'Free developer tools, online utilities, and practical tech insights for developers, programmers, and builders.',
 
-    images: ['/og/homepage.png'],
+    images: ['/og/default.svg'],
 
     creator: '@crowther_pluto',
   },
