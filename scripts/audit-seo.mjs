@@ -43,7 +43,12 @@ if (oldSitemapArgument) {
   try {
     const oldXml = fs.readFileSync(archivePath, 'utf8')
     const historical = new Set([...oldXml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m => m[1].trim().replace(/&amp;/g, '&')))
-    const missingBlogUrls = [...historical].filter(url => url.includes('/blog/') && !expected.has(url))
+    const missingBlogUrls = [...historical].filter(url => {
+      try {
+        const pathname = new URL(url, base).pathname
+        return pathname.startsWith('/blog/') && !slugs.has(pathname.slice('/blog/'.length))
+      } catch { return false }
+    })
     console.log('Historical sitemap URLs:', historical.size, '| blog URLs absent from current repository:', missingBlogUrls.length)
     for (const url of missingBlogUrls) warnings.push('Needs restore, redirect, or confirmed 404: ' + url)
   } catch (error) { issues.push('Could not read previous sitemap: ' + error.message) }
