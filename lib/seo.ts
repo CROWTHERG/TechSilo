@@ -3,7 +3,7 @@ import path from 'path'
 import type { Metadata } from 'next'
 
 const siteUrl = 'https://www.techsilo.world'
-const defaultSocialImage = '/og/default.svg'
+const defaultSocialImage = '/og/default.png'
 
 export type JsonLdSchema = Record<string, unknown>
 
