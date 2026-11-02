@@ -16,6 +16,7 @@ export function BlogCard({ slug, title, excerpt, date, tags, readingTime, genera
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'UTC',
   })
 
   return (
