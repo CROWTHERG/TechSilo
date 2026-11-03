@@ -1,24 +1,87 @@
 ---
-title: "Database Indexing: The Missing Piece"
-excerpt: "Let's face it, database indexing can be a mysterious topic, even for experienced developers. But there's one concept that makes everything click: data distribution. Understanding how your data is dist..."
+title: "Diagnose Slow SQL Queries with EXPLAIN and Better Indexes"
+excerpt: "Use query plans, row estimates, buffer reads, and composite indexes to investigate slow SQL queries without adding indexes blindly."
 date: "2026-05-27"
 author: "TechSilo"
-tags: ["deep-dive", "learning"]
+tags: ["databases", "sql", "performance", "debugging"]
 generated: true
 template: "deep-dive"
 topic: "database indexing strategies"
 generatedAt: "2026-05-27T10:10:48.047Z"
 ---
-Let's face it, database indexing can be a mysterious topic, even for experienced developers. But there's one concept that makes everything click: **data distribution**. Understanding how your data is distributed across your indexes is key to making informed decisions.
 
-Think of database indexing like a **library catalog system**. You have a massive collection of books, and you want to find a specific one quickly. A good catalog system allows you to look up a book by author, title, or genre, and find it instantly. In databases, this catalog system is your index, and the books are your data.
+When a SQL query is slow, adding an index is only a hypothesis. The database may already have a useful index, may estimate that a sequential scan is cheaper, or may be spending most of its time sorting, joining, or reading far more rows than expected.
 
-Where people get confused is when they start thinking about **index types**, such as B-trees, hash tables, or full-text indexes. These are just different catalog systems, each with its own strengths and weaknesses. For example, B-trees are great for range queries, while hash tables excel at exact matches. The confusion arises when trying to choose the right index type for a specific use case.
+A query plan gives you evidence about what the database is doing. This guide focuses on using that evidence to decide whether an index is likely to help.
 
-A common mistake is **over-indexing**, which can lead to slower write performance and increased storage costs. It's like creating a separate catalog system for every book in the library, which would be impractical and inefficient. You need to strike a balance between query performance and data maintenance.
+## Capture a representative query
 
-One practical application you can use today is **index tuning**. Identify your most frequently queried columns and create indexes on those. Then, monitor your query performance and adjust your indexes accordingly. For example, if you have a query that filters by date, create an index on the date column. This can significantly improve query performance and make your application more responsive.
+Start with the exact query shape, realistic parameter values, and a data set large enough to reveal the problem. A query that is fast against a development database with 200 rows may behave very differently against a production table with millions of rows.
 
-**Query optimization** is another area where indexing strategies play a crucial role. By understanding how your data is distributed and creating effective indexes, you can write more efficient queries that take advantage of the index. This can lead to significant performance gains, especially for complex queries.
+For PostgreSQL, inspect a read query with:
 
-In conclusion, database indexing is not rocket science, but it does require a deep understanding of **data distribution** and **index types**. By mastering these concepts and applying them to real-world scenarios, you can become a proficient database indexing strategist and take your application's performance to the next level. So, go ahead and **re-index** your thinking on database indexing – your applications will thank you.
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, created_at
+FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC
+LIMIT 20;
+```
+
+`EXPLAIN ANALYZE` executes the statement and reports actual timing and row counts. Use it carefully: for statements that modify data, the statement really runs. Prefer read-only queries for this investigation, or use a safe transaction and rollback when appropriate.
+
+## Read the parts of the plan that answer your question
+
+Look for these signals:
+
+- **Seq Scan:** the database reads the table sequentially. This can be the right plan for small tables or queries that return a large share of the rows.
+- **Index Scan:** the database uses an index to find matching entries and fetches table rows.
+- **Bitmap Heap Scan:** PostgreSQL can combine matching row locations before visiting table pages.
+- **Sort:** the query needs an ordering step that may be avoidable with a suitable index.
+- **Rows Removed by Filter:** many rows were visited and then discarded by a filter.
+- **Buffers:** shows shared blocks hit or read, helping reveal I/O pressure.
+
+Do not treat an index scan as automatically good or a sequential scan as automatically bad. The plan must be judged against the number of rows returned, table size, cache state, and the actual latency requirement.
+
+## Check estimated rows against actual rows
+
+A large difference between estimated and actual row counts can lead the planner to choose a poor join order or access path. In PostgreSQL, stale or insufficient statistics can contribute to bad estimates.
+
+After a significant data change, updating statistics may help:
+
+```sql
+ANALYZE orders;
+```
+
+For skewed data, the default statistics target may not describe the distribution well enough. Check the database documentation before changing planner settings; do not tune global values to compensate for one unexplained query.
+
+## Test a composite index against the filter and sort
+
+For the example query, a candidate index might be:
+
+```sql
+CREATE INDEX orders_customer_created_idx
+ON orders (customer_id, created_at DESC);
+```
+
+The leading key matches the equality filter, and the next key supports the requested ordering. Whether PostgreSQL uses it depends on selectivity, table statistics, visibility, and the cost of fetching the selected columns.
+
+Create one candidate index in a staging environment or controlled migration, then compare the plan and buffer activity. Test representative parameter values; a query for a customer with 20 orders may behave differently from one for a customer with two million.
+
+## Check the cost outside the slow query
+
+An index can improve one read path while making writes more expensive. Before keeping it, inspect:
+- How often the table is inserted into or updated.
+- Whether similar indexes already exist.
+- The additional disk space required.
+- Whether other queries use the index.
+- Whether the query's latency improvement is meaningful to users.
+
+Avoid creating near-identical indexes because they look useful in isolation. Keep a record of why each non-obvious index exists and which query or workload justifies it.
+
+## A repeatable tuning workflow
+
+Capture the slow query, read its plan, identify the expensive operation, make one change, and measure again with comparable data and conditions. Keep the change only when it improves the target workload without unacceptable side effects.
+
+For the underlying index structures and composite-key trade-offs, see [Database Indexes Explained](/blog/database-indexing-the-missing-link-mopxix4p). Query tuning is evidence-driven: the execution plan tells you where to investigate, and measurement tells you whether the fix worked.
