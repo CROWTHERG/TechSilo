@@ -1,52 +1,118 @@
 ---
-title: "Mastering Memory Leaks in Node.js"
-excerpt: "By the end of this tutorial, you'll have a solid understanding of how to identify and fix memory leaks in your Node.js applications, with a working example of a debugged application."
+title: "Diagnosing and Fixing Memory Leaks in Node.js"
+excerpt: "Track Node.js memory growth with process.memoryUsage, heap snapshots, retaining paths, and bounded caches instead of guessing from RSS alone."
 date: "2026-05-27"
 author: "TechSilo"
-tags: ["tutorial", "how-to"]
+tags: ["nodejs", "performance", "debugging"]
 generated: true
 template: "tutorial"
 topic: "debug memory leaks in Node.js"
 generatedAt: "2026-05-27T10:11:46.545Z"
 ---
-By the end of this tutorial, you'll have a solid understanding of how to identify and fix memory leaks in your Node.js applications, with a working example of a debugged application.
 
-To start, let's assume you have a Node.js application that's consuming increasing amounts of memory over time, causing performance issues. You've identified the problem, now it's time to fix it. One common approach is to use the **--inspect** flag when running your application, which enables the Chrome DevTools debugger.
+A Node.js process that grows from 150 MB to 1.5 GB over several hours may have a leak, an unbounded cache, or simply a workload that legitimately retains more data. The first task is to distinguish those cases.
 
-Here's an example of how to use the **heapdump** module to take a snapshot of your application's memory usage:
-```javascript
-// Import the heapdump module
-const heapdump = require('heapdump');
+Do not diagnose a leak from one memory reading. Measure memory over time, reproduce the same workload, and use a heap snapshot to find what is being retained.
 
-// Take a snapshot of the heap
-heapdump.writeSnapshot(function(err, filename) {
-  // Load the snapshot in Chrome DevTools to analyze memory usage
-  console.log(`Snapshot saved to ${filename}`);
+## Understand the memory numbers
+
+Start with Node's built-in memory report:
+
+```js
+setInterval(() => {
+  const memory = process.memoryUsage();
+
+  console.log({
+    rssMb: Math.round(memory.rss / 1024 / 1024),
+    heapUsedMb: Math.round(memory.heapUsed / 1024 / 1024),
+    heapTotalMb: Math.round(memory.heapTotal / 1024 / 1024),
+    externalMb: Math.round(memory.external / 1024 / 1024),
+    arrayBuffersMb: Math.round(memory.arrayBuffers / 1024 / 1024),
+  });
+}, 10_000).unref();
+```
+
+- **RSS** is the resident memory held by the process, including JavaScript and native allocations.
+- **heapUsed** is the V8 heap currently occupied by JavaScript objects.
+- **heapTotal** is the V8 heap space currently allocated.
+- **external** covers memory associated with native objects bound to JavaScript.
+- **arrayBuffers** reports memory used by ArrayBuffers and related buffers.
+
+A stable `heapUsed` with rising RSS can point toward native allocations, buffers, fragmentation, or other process-level memory. It does not automatically mean the JavaScript heap is leaking.
+
+## Create a heap snapshot
+
+Node provides a built-in V8 API for writing heap snapshots. You can also attach Chrome DevTools to a process started with the inspector.
+
+```js
+const { writeHeapSnapshot } = require('node:v8');
+
+process.on('SIGUSR2', () => {
+  const filename = writeHeapSnapshot();
+  console.log(`Heap snapshot written to ${filename}`);
 });
 ```
-When analyzing the snapshot, look for **retained size** to identify objects that are holding onto large amounts of memory.
 
-A common mistake when debugging memory leaks is to focus solely on the **heap size**, which can be misleading. Instead, focus on the **retained size** of objects to understand what's actually causing the leak. For example:
-```javascript
-// Example of a memory leak due to a retained object
-let bigArray = [];
-for (let i = 0; i < 100000; i++) {
-  bigArray.push(i);
+Start the application, reproduce the memory growth, then send `SIGUSR2` to the process on supported Unix-like systems. The snapshot can be opened in Chrome DevTools under **Memory → Load**.
+
+Alternatively, start a local development process with:
+
+```bash
+node --inspect=127.0.0.1:9229 server.js
+```
+
+Keep the inspector bound to localhost or behind a secure tunnel. Do not expose the debugging port to the public internet. Heap snapshots can contain credentials and user data, so store and share them as sensitive files. Capturing one also pauses the process and can temporarily require substantial additional memory; do it in a controlled environment.
+
+## Find the reference that keeps growing
+
+Take a baseline snapshot, run a repeatable workload, and take another snapshot. Compare them and inspect objects whose count or retained size keeps increasing.
+
+Look for:
+- Maps, arrays, or caches that only grow.
+- Event listeners that remain registered after a request or connection ends.
+- Timers that keep closures alive.
+- Request handlers retaining large payloads.
+- Buffers or native resources that are not released.
+- Long-lived promises or queues that never drain.
+
+The retaining path matters more than the object's name. It shows which reference is keeping the object reachable.
+
+## A common leak: an unbounded cache
+
+This cache grows for every distinct key and never removes entries:
+
+```js
+const results = new Map();
+
+function rememberResult(id, result) {
+  results.set(id, result);
 }
-// Even if we delete the reference, the object may still be retained
-delete bigArray;
 ```
-To avoid this mistake, use the **--expose-gc** flag and manually trigger garbage collection to see if the object is still retained.
 
-To further debug the issue, you can use the **clinic** module to analyze your application's memory usage and identify potential leaks:
-```javascript
-// Import the clinic module
-const clinic = require('clinic');
+If the application sees millions of unique IDs, the map can retain millions of values. A simple size limit is one possible policy:
 
-// Create a new clinic instance
-const clinicInstance = clinic.create('my-app');
+```js
+const results = new Map();
+const MAX_ENTRIES = 1_000;
 
-// Start the clinic instance
-clinicInstance.start();
+function rememberResult(id, result) {
+  // Refresh the insertion order for this key.
+  results.delete(id);
+  results.set(id, result);
+
+  if (results.size > MAX_ENTRIES) {
+    const oldestKey = results.keys().next().value;
+    if (oldestKey !== undefined) results.delete(oldestKey);
+  }
+}
 ```
-Where to go next: check out the **Node.js Documentation** on debugging and the **clinic** module's **GitHub page** for more information on advanced debugging techniques.
+
+This is a small FIFO-style example, not a complete cache implementation. Real systems may need TTL expiry, concurrency control, persistence, or an LRU policy. Choose the eviction rule based on the data and access pattern.
+
+## Avoid misleading fixes
+
+Deleting a property from an object does not clear a local variable, and forcing garbage collection does not fix a reference that is still reachable. The optional `--expose-gc` flag can help with controlled experiments, but it is not a production leak remedy.
+
+Likewise, adding a memory-monitoring package does not solve the underlying ownership problem. Use monitoring to find the trend, heap snapshots to locate retained objects, and a targeted cleanup or eviction policy to fix the cause.
+
+For reference, see the official [Node.js V8 API](https://nodejs.org/api/v8.html#v8writeheapsnapshotfilename) and [Node.js debugging guide](https://nodejs.org/en/learn/getting-started/debugging).
