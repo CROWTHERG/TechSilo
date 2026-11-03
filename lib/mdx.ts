@@ -21,8 +21,12 @@ export interface BlogPost {
 }
 
 function parseFrontmatter(content: string) {
-  const match = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
-  if (!match) return { data: {}, body: content }
+  // Git on Windows may check out MDX files with CRLF line endings.
+  // Normalize line endings (and an optional UTF-8 BOM) before parsing,
+  // otherwise the frontmatter regex fails and every post falls back to "Untitled".
+  const normalizedContent = content.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+  const match = normalizedContent.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/)
+  if (!match) return { data: {}, body: normalizedContent }
 
   const frontmatter = match[1]
   const body = match[2]
