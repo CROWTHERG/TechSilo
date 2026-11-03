@@ -17,7 +17,11 @@ export interface BlogPost {
   template?: string
   topic?: string
   generatedAt?: string
-  targetKeyword?:function parseFrontmatter(content: string) {
+  targetKeyword?: string
+  targetTool?: string
+}
+
+function parseFrontmatter(content: string) {
   // Normalize Windows line endings and an optional UTF-8 BOM before parsing.
   // gray-matter handles YAML values, quoted strings, arrays, and delimiters
   // consistently instead of relying on a fragile hand-written parser.
@@ -31,11 +35,6 @@ export interface BlogPost {
   // The page template renders the article title separately, so keep the body
   // free of the frontmatter block and any blank lines immediately after it.
   const body = parsed.content.replace(/^\n+/, '')
-  return { data, body }
-}
-
- })
-
   return { data, body }
 }
 
