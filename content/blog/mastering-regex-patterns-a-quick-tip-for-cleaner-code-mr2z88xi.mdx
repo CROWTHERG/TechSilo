@@ -52,7 +52,7 @@ In JavaScript, escape regex metacharacters before constructing a dynamic express
 
 ```js
 function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[]\\]/g, '\\$&');
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 const searchTerm = 'price (USD)';
