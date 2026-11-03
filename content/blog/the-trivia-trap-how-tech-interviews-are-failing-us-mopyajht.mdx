@@ -1,21 +1,66 @@
 ---
-title: "The Trivia Trap: How Tech Interviews Are Failing Us"
-excerpt: "Tech interviews have become a farce, with companies more interested in testing candidates' ability to recall obscure trivia than their actual skills. For example, being asked to implement a binary sea..."
+title: "Technical Interviews Should Test Engineering Skills, Not Trivia"
+excerpt: "Design fairer software-engineering interviews with job-relevant work samples, structured rubrics, realistic debugging, and room for technical reasoning."
 date: "2026-05-03"
 author: "TechSilo"
-tags: ["rant", "opinion"]
+tags: ["careers", "engineering", "opinion"]
 generated: true
 template: "rant"
 topic: "tech interviews that test trivia instead of skills"
 generatedAt: "2026-05-03 16:53:59"
 ---
 
-Tech interviews have become a **farce**, with companies more interested in testing candidates' ability to recall obscure trivia than their actual skills. For example, being asked to implement a **binary search tree** from scratch or explaining the **differences between monads and functors** has little to do with a developer's ability to write clean, efficient code. This approach is not only frustrating but also **ineffective**.
+A technical interview should help a team predict how someone will perform in the role. It is less useful when success depends mostly on remembering an obscure API detail or solving a puzzle that has little connection to the job.
 
-The beneficiaries of this system are **not** the companies or the candidates, but rather the **interviewers** who get to feel **smug** about their own knowledge. They're more concerned with **showing off** their expertise than finding the best fit for the role. Meanwhile, qualified developers are being **turned away** because they can't recall some obscure **algorithm** or **data structure**.
+That does not mean algorithms, data structures, or computer-science fundamentals are irrelevant. It means interviewers should be able to explain why a question matters for the role and assess the reasoning behind the answer—not just whether the candidate memorized a preferred solution.
 
-A better approach would be to focus on **practical skills**, such as coding challenges that mimic real-world scenarios or pairing with a candidate to work on a **actual project**. For instance, asking a candidate to **refactor a piece of code** or **debug a complex issue** would give a much better indication of their abilities. This would not only make the interview process more **enjoyable** but also more **effective**.
+## Match the assessment to the work
 
-So, what can developers do to **fight back**? For starters, they can **prepare** by practicing coding challenges and reviewing common interview questions. They can also **ask questions** during the interview, such as what a typical day looks like or what the biggest challenges are in the role. Additionally, developers can **look for companies** that prioritize skills over trivia, and **speak out** against the status quo.
+A frontend role may require debugging rendering behavior, building accessible interfaces, managing asynchronous state, and understanding browser performance. A backend role may require API design, data modeling, concurrency, observability, and failure handling.
 
-Some companies, like **Google** and **Microsoft**, are already moving away from trivia-based interviews and towards more **practical assessments**. It's time for the rest of the industry to **follow suit**. By doing so, we can create a more **inclusive** and **effective** hiring process that benefits both companies and candidates. **It's time to stop testing trivia and start testing skills**.
+A generic puzzle can reveal problem-solving ability, but it rarely covers all of those responsibilities. Use a mix of short technical questions and a realistic work sample that reflects the actual level of the position.
+
+For example, a candidate might:
+- Diagnose a bug in a small component or API handler.
+- Review a short pull request and identify risks.
+- Extend an existing function while preserving its tests.
+- Design an endpoint and explain validation, errors, and rate limits.
+- Discuss a trade-off between two plausible architectures.
+
+The task should be small enough to complete within the interview. Do not disguise several hours of unpaid project work as a "quick take-home".
+
+## Assess reasoning, not just the final answer
+
+A useful interview gives candidates room to ask clarifying questions, explain assumptions, test an idea, and revise a decision when new information appears.
+
+A structured rubric can score:
+- Problem understanding and clarification.
+- Correctness and handling of edge cases.
+- Code clarity and maintainability.
+- Testing and debugging approach.
+- Security or reliability awareness where relevant.
+- Communication and response to feedback.
+
+Define the rubric before interviews begin. Otherwise, interviewers may reward confidence, familiarity, or similarity to their own working style instead of the skills the role requires.
+
+## Keep fundamentals, but give them context
+
+Data structures and algorithms matter when the job involves choosing efficient representations, reasoning about complexity, or building performance-sensitive systems. Ask candidates to explain the trade-offs and adapt the solution to a realistic constraint.
+
+A question about a hash map becomes more useful when the candidate must decide how to handle collisions, memory limits, or concurrent access in a scenario relevant to the role. The goal is not to remove difficult questions; it is to make the difficulty meaningful.
+
+## Reduce avoidable interview noise
+
+Candidates should know the interview stages, expected duration, allowed tools, and evaluation criteria. If the role requires daily use of documentation or an IDE, consider allowing those tools during the assessment.
+
+Use consistent questions and scoring criteria across candidates. Offer reasonable accommodations and avoid trivia that depends on a narrow educational or cultural background without a job-related reason.
+
+Take-home tasks should be time-boxed and reviewed consistently. Live coding should allow candidates to think aloud without turning typing speed into the main criterion.
+
+## A better process for hiring teams
+
+Start from the responsibilities in the job description. Choose one assessment for the most important skill, define what a strong and weak answer look like, and ask every candidate the same core questions. Give interviewers a short calibration session before they score real candidates.
+
+After hiring, compare interview signals with actual job performance and update the process when a question does not predict useful skills. Interview design should improve through evidence, just like the engineering process itself.
+
+A good interview is not easy or effortless. It is relevant, consistent, respectful of the candidate's time, and capable of revealing how someone thinks through real engineering work.
