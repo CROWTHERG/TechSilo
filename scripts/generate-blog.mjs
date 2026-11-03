@@ -241,87 +241,14 @@ async function generateBlogPost(template, topic, apiKey) {
   }
 
   const rawLines = rawContent.split(/\r?\n/)
-  const lines = rawLines.map((l) => l.trim()).filter(Boolean)
+  const titleCandidate = rawLines.map((line) => line.trim()).find((line) => /^#\s+/.test(line)) || ''
 
-  // Title detection heuristics
-  let titleCandidate = ''
-
-  // 1) Markdown H1
-  titleCandidate = lines.find((l) => /^#\s+/.test(l)) || ''
-
-  // 2) Bolded title line
   if (!titleCandidate) {
-    titleCandidate =
-      lines.find((l) => /^\*\*(.+)\*\*$/.test(l)) || ''
+    throw new Error('Draft must begin with a Markdown H1 title.')
   }
 
-  // 3) Explicit "Title: ..."
-  if (!titleCandidate) {
-    const t = lines.find((l) => /^title:\s*/i.test(l))
-    if (t) {
-      titleCandidate = t.replace(/^title:\s*/i, '').trim()
-    }
-  }
-
-  // 4) First reasonable short line
-  if (!titleCandidate) {
-    titleCandidate =
-      lines.find(
-        (l) =>
-          l.length > 3 &&
-          l.length < 140 &&
-          !/^```/.test(l)
-      ) || ''
-  }
-
-  // 5) Fallback to first sentence
-  if (!titleCandidate) {
-    const firstPara = rawContent.split(/\n\n+/)[0] || ''
-    titleCandidate =
-      (firstPara.split(/[.!?]\s/)[0] || '').trim()
-  }
-
-  // Sanitize title
-  let title = (titleCandidate || '')
-    .replace(/^#\s*/, '')
-    .replace(/^\*\*/, '')
-    .replace(/\*\*$/, '')
-    .replace(/^"|"$/g, '')
-    .trim()
-
-  if (!title) {
-    title = `${template.name}: ${topic}`
-  }
-
-  // Remove only the exact titleCandidate instance
-  let content = rawContent
-
-  if (titleCandidate) {
-    const normalizedCandidate = titleCandidate
-      .replace(/^#\s*/, '')
-      .replace(/^\*\*/, '')
-      .replace(/\*\*$/, '')
-      .trim()
-
-    const candidates = [
-      titleCandidate,
-      normalizedCandidate,
-      `# ${normalizedCandidate}`,
-      `**${normalizedCandidate}**`,
-    ]
-
-    for (const candidate of candidates) {
-      const idx = content.indexOf(candidate)
-
-      if (idx !== -1) {
-        content = (
-          content.slice(0, idx) +
-          content.slice(idx + candidate.length)
-        ).trim()
-        break
-      }
-    }
-  }
+  const title = titleCandidate.replace(/^#\s*/, '').trim()
+  const content = rawContent.replace(titleCandidate, '').trim()
 
   const prose = content.replace(/\x60{3}[\s\S]*?\x60{3}/g, ' ').replace(/[>*_~#]/g, ' ').replace(/\s+/g, ' ').trim()
   const wordCount = prose.split(/\s+/).filter(Boolean).length
