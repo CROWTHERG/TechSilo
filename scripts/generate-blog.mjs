@@ -9,55 +9,38 @@ import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+const EDITORIAL_GUIDELINES = fs.readFileSync(
+  path.join(__dirname, '../lib/ai-blog/editorial-guidelines.md'),
+  'utf8',
+)
+
 const BLOG_TEMPLATES = [
   {
     id: 'tool-review',
     name: 'Tool Review',
-    promptTemplate: `Write a brutally honest review of {topic} as a developer who actually used it for real work.
-
-Tone: Direct, slightly cynical, no corporate speak.
-
-Structure:
-- Hook: One sentence that grabs attention
-- What it claims to do vs what it actually does
-- The good parts (specific)
-- The bad parts (honest)
-- Who it's actually for
-- Verdict
-
-Under 800 words.
-
-Topic: {topic}`,
+    promptTemplate: `Create a balanced, evidence-aware evaluation of {topic}. Do not claim hands-on use or invent features, pricing, benchmarks, or release details. Explain the workflow, evaluation criteria, trade-offs, alternatives, and who should or should not choose it. Tell readers to verify version- and plan-specific details in official documentation. Topic: {topic}`,
     exampleTitle: 'I Tried {topic} for a Week. Here\'s What Actually Happened.',
     tags: ['tool-review', 'productivity'],
   },
   {
     id: 'tutorial',
     name: 'Quick Tutorial',
-    promptTemplate: `Write a no-BS tutorial on {topic}.
-
-Start with finished result. Include 2-3 code snippets. Mention one common mistake. Under 700 words.
-
-Topic: {topic}`,
-    exampleTitle: 'How to {topic} Without Losing Your Mind',
+    promptTemplate: `Write a complete practical tutorial on {topic}. State prerequisites and assumptions, provide a minimal working implementation with real imports and APIs, explain important decisions, show how to run and verify it, cover common failures, and discuss production security and reliability. Do not invent packages or APIs. Topic: {topic}`,
+    exampleTitle: 'How to {topic}: A Practical Developer Guide',
     tags: ['tutorial', 'how-to'],
   },
   {
     id: 'news-take',
     name: 'Tech News Take',
-    promptTemplate: `Write a hot take on: {topic}
-
-Structure: headline, hype, reality check, practical impact, prediction. Under 600 words. Be opinionated.`,
+    promptTemplate: `Write a careful developer-impact analysis of {topic}. No dated source material is supplied, so do not invent a news event, launch, company statement, quote, statistic, or current development. Separate known technical context from uncertainty, explain adoption costs and trade-offs, and include a credible counterargument. Topic: {topic}`,
     exampleTitle: 'Everyone\'s Talking About {topic}. Here\'s Why I Don\'t Care (Yet).',
     tags: ['news', 'opinion'],
   },
   {
     id: 'deep-dive',
     name: 'Deep Dive',
-    promptTemplate: `Explain {topic} like I'm a senior dev who never learned this properly.
-
-Focus on: the one concept that makes it click, a real analogy, where people get confused, one practical application. Under 900 words.`,
-    exampleTitle: '{topic}: The Guide I Wish I Had Two Years Ago',
+    promptTemplate: `Explain {topic} from the underlying mechanism. Define the mental model, walk through a concrete example, cover edge cases and misconceptions, connect it to real applications, and give a diagnostic or decision framework. Use an analogy only when it clarifies the technical explanation. Topic: {topic}`,
+    exampleTitle: '{topic}: How It Works Under the Hood',
     tags: ['deep-dive', 'learning'],
   },
   {
@@ -68,7 +51,7 @@ Focus on: the one concept that makes it click, a real analogy, where people get 
 Make a real argument. Back it up with specific examples. Under 700 words.
 
 Topic: {topic}`,
-    exampleTitle: 'Can We Please Stop Pretending {topic} Is a Good Idea?',
+    exampleTitle: 'The Engineering Cost of {topic}',
     tags: ['rant', 'opinion'],
   },
   {
@@ -79,7 +62,7 @@ Topic: {topic}`,
 No obvious choices. Include one "weird" resource. One sentence per resource. Under 600 words.
 
 Topic: {topic}`,
-    exampleTitle: '7 {topic} Resources That Actually Made Me Better',
+    exampleTitle: 'Useful {topic} Resources, Compared by Use Case',
     tags: ['resources', 'roundup'],
   },
 ]
@@ -117,15 +100,15 @@ const TOPIC_POOLS = {
     'set up proper logging in production',
   ],
   'news-take': [
-    'AI coding assistants replacing junior devs',
+    'how to evaluate AI coding assistants before adopting them',
     'the new JavaScript framework everyone\'s hyping',
-    'another tech layoff wave',
+    'how engineering teams should respond to uncertain hiring cycles',
     'WebAssembly finally going mainstream',
     'the death of REST APIs',
     'crypto trying to come back (again)',
     'the EU regulating AI development',
     'GitHub\'s latest AI feature',
-    'the Great Resignation 2.0 in tech',
+    'how platform engineering changes developer workflows',
     'another startup pivoting to AI',
   ],
   'deep-dive': [
@@ -235,18 +218,15 @@ async function generateBlogPost(template, topic, apiKey) {
       messages: [
         {
           role: 'system',
-          content: `You are a senior developer writing a blog post.
-Direct, conversational, no fluff. Short paragraphs (2-3 sentences max). Occasional dry humor.
-Use bold for emphasis. Include specific examples.
-Write the full blog post with a compelling title at the top.`,
+          content: `You are TechSilo's lead technical editor. Prioritize reader value, factual accuracy, and practical technical depth. Never invent first-hand testing, product details, dates, prices, benchmarks, statistics, quotations, sources, or personal incidents. Use natural sentence rhythm, specific examples, real APIs, clear assumptions, honest trade-offs, and useful failure cases. Avoid generic AI filler and repetitive headings. Return one Markdown H1 title followed by the article body only.\n\n${EDITORIAL_GUIDELINES}`,
         },
         {
           role: 'user',
           content: prompt,
         },
       ],
-      temperature: 0.7,
-      max_tokens: 2500,
+      temperature: 0.62,
+      max_tokens: 4200,
     }),
   })
 
@@ -346,6 +326,15 @@ Write the full blog post with a compelling title at the top.`,
         break
       }
     }
+  }
+
+  const prose = content.replace(/```[\\s\\S]*?```/g, ' ').replace(/[>*_`~#]/g, ' ').replace(/\\s+/g, ' ').trim()
+  const wordCount = prose.split(/\\s+/).filter(Boolean).length
+  const headingCount = (content.match(/^##\\s+.+$/gm) || []).length
+  const fenceCount = (content.match(/^```/gm) || []).length
+  const unsupportedExperience = /\\b(?:I|we)\\s+(?:(?:just|recently|personally)\\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran)\\b/i.test(content)
+  if (wordCount < 450 || headingCount < 3 || fenceCount % 2 !== 0 || unsupportedExperience) {
+    throw new Error('Draft failed editorial quality checks (minimum 450 prose words, 3 H2 sections, balanced code fences, and no invented first-hand claims).')
   }
 
   const firstParagraph =
