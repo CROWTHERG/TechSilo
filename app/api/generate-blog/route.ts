@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateBlogPost } from '@/lib/ai-blog/writer'
 import { BLOG_TEMPLATES } from '@/lib/ai-blog/templates'
-import { getNextKeywordTarget, buildKeywordTitle } from '@/lib/seo/keyword-queue'
+import { getNextKeywordTarget } from '@/lib/seo/keyword-queue'
 
 // Simple auth via secret header
 const CRON_SECRET = process.env.CRON_SECRET || 'dev-secret-change-me'
@@ -30,8 +30,6 @@ export async function POST(req: NextRequest) {
     const template = BLOG_TEMPLATES.find((t) => t.id === templateId) || BLOG_TEMPLATES[0]
 
     const topic = keywordTarget.keyword
-    const title = buildKeywordTitle(keywordTarget)
-
     // Generate content with keyword instructions
     const post = await generateBlogPost(template, topic, apiKey, {
       targetKeyword: keywordTarget.keyword,
