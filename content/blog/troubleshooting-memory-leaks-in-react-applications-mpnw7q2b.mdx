@@ -1,59 +1,91 @@
 ---
-title: "Troubleshooting Memory Leaks in React Applications"
-excerpt: "The Problem
-You're seeing a steady increase in memory usage, and your React application is slowing down over time. The browser's developer tools may display an error message like `Warning: Can't perfo..."
+title: "Diagnosing React Memory Growth with Chrome DevTools"
+excerpt: "Use repeatable route tests, heap snapshots, allocation timelines, and retaining paths to locate objects that keep growing in a React application."
 date: "2026-05-27"
 author: "TechSilo"
-tags: ["troubleshooting", "fix", "debugging"]
+tags: ["react", "chrome-devtools", "debugging"]
 generated: true
 template: "how-to-fix"
-topic: "memory leaks in React applications"
+topic: "diagnose memory growth in React applications"
 generatedAt: "2026-05-27 10:59:58"
 ---
 
-## **The Problem**
-You're seeing a steady increase in memory usage, and your React application is slowing down over time. The browser's developer tools may display an error message like `Warning: Can't perform a React state update on an unmounted component`. I know this is annoying, and it's frustrating when your application's performance degrades.
+If a React application becomes slower after repeatedly opening a page, do not start by adding `memo` or rewriting components. First establish whether memory is actually being retained, then find the reference that prevents the browser from collecting it.
 
-## **Why This Happens**
-Memory leaks occur when components are unmounted but still hold references to DOM nodes or other components, preventing the garbage collector from freeing up memory. This can happen when using `setTimeout`, `setInterval`, or event listeners without properly cleaning them up. For example, if you have a component that updates a timer every second using `setInterval`, but you don't clear the interval when the component unmounts, the interval will continue to run and hold a reference to the component.
+This guide focuses on the **diagnosis workflow**. For the cleanup patterns themselves, see [Memory Leaks in React: Causes, Cleanup, and Debugging](/blog/memory-leaks-in-react-applications-a-troubleshooting-guide-mqw8brv9).
 
-## **The Fix**
-To fix memory leaks, you need to ensure that you're properly cleaning up any timers, intervals, or event listeners when your components unmount. Here's an example of how to do this:
-```jsx
-import React, { useState, useEffect } from 'react';
+## Make the problem repeatable
 
-function Timer() {
-  const [count, setCount] = useState(0);
+Choose one user journey that seems to increase memory: open a dashboard, load a large table, navigate away, then return. Repeat the same sequence several times with the same data and browser conditions.
 
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      setCount(count + 1);
-    }, 1000);
+Record the baseline and the number of repetitions. A single high memory reading is not enough to prove a leak; browsers allocate memory for caches and may not immediately return it to the operating system. Look for a pattern where retained objects or post-GC heap usage continue to rise.
 
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [count]);
+Disable unrelated extensions and close other tabs if they make the test noisy. Use a production-like build when development tooling changes the amount of memory allocated.
 
-  return <div>Count: {count}</div>;
-}
+## Compare heap snapshots
+
+In Chrome DevTools:
+
+1. Open the **Memory** panel.
+2. Select **Heap snapshot** and capture a baseline.
+3. Perform the repeatable user journey several times.
+4. Return to the Memory panel and capture another snapshot.
+5. Change the comparison selector to compare the later snapshot against the baseline.
+
+Sort by **Retained size** or inspect the **Comparison** view for constructor groups whose object count increased. Retained size helps show how much memory would become collectible if an object and the references depending on it were released.
+
+Do not assume the largest object is the leak. The important question is why it is still reachable.
+
+## Follow retaining paths
+
+Select a suspicious object and inspect its retaining path. Common causes include:
+
+- A listener registered on `window` or `document` that was never removed.
+- A timer or interval that continues after a route changes.
+- A WebSocket, observer, or subscription that was never closed.
+- A module-level cache or global array that grows without a limit.
+- A third-party widget that retains a DOM node after its container is removed.
+
+A detached DOM tree is especially useful evidence: the node is no longer attached to the visible document, but something in JavaScript still references it.
+
+## Use allocation instrumentation for short-lived growth
+
+A heap snapshot shows what is retained at a point in time. **Allocation instrumentation on timeline** can help when memory spikes during a specific interaction. Start recording, repeat the interaction, stop recording, and inspect allocations that remain live.
+
+Use the timeline to narrow down the action that creates the objects. Then use a heap snapshot to investigate why the surviving objects are retained. These tools answer related but different questions.
+
+## Check effect cleanup in React
+
+For each external resource created by an effect, identify its matching cleanup:
+
+```tsx
+useEffect(() => {
+  const controller = new AbortController();
+  const onVisibilityChange = () => {
+    console.log(document.visibilityState);
+  };
+
+  document.addEventListener('visibilitychange', onVisibilityChange);
+
+  void fetch('/api/report', { signal: controller.signal });
+
+  return () => {
+    controller.abort();
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+  };
+}, []);
 ```
-In this example, we're using the `useEffect` hook to set up an interval that updates the `count` state every second. We're also returning a function from `useEffect` that clears the interval when the component unmounts.
 
-## **Prevention**
-To prevent memory leaks in the future, make sure to always clean up any timers, intervals, or event listeners when your components unmount. You can do this by using the `useEffect` hook with a cleanup function, like in the example above. Additionally, you can use the `useCallback` hook to memoize functions that are used as event handlers, to prevent them from being recreated on every render.
+The example cancels the request and removes the listener when the effect is cleaned up. If an effect depends on props or state, remember that React also runs cleanup before re-running the effect with changed dependencies.
 
-## **If That Didn't Work**
-If you're still experiencing memory leaks after implementing the above fix, here are a few alternative solutions you can try:
-* Use the `react-devtools` extension to help identify which components are causing the memory leak. You can do this by opening the React DevTools, selecting the "Components" tab, and then clicking on the "Memory" tab.
-* Use the `Chrome DevTools` to take a heap snapshot of your application. This can help you identify which objects are being retained in memory and why. To do this, open the Chrome DevTools, select the "Memory" tab, and then click on the "Take Heap Snapshot" button.
-* Try using a library like `react-memo` to memoize components and prevent them from being recreated on every render. For example:
-```jsx
-import React from 'react';
-import { memo } from 'react-memo';
+## Verify the fix instead of guessing
 
-const MemoizedComponent = memo(() => {
-  // component code here
-});
-```
-I know it's frustrating when your application is experiencing memory leaks, but by following these steps and using the right tools, you should be able to identify and fix the issue.
+After changing the suspected owner:
+
+1. Repeat the exact same user journey.
+2. Take another pair of snapshots.
+3. Confirm the retained object count no longer grows with each repetition.
+4. Check that the UI still works after repeated mount/unmount cycles.
+5. Test slow network responses and error paths, not only the successful path.
+
+React DevTools can help identify unnecessary renders, but a render optimization is not a memory-management fix. Use the browser Memory panel to prove that the retained objects have stopped accumulating.
