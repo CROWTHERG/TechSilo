@@ -82,6 +82,10 @@ export async function POST(req: NextRequest) {
 
     const keywordTarget = getNextKeywordTarget()
 
+    if (!keywordTarget) {
+      return NextResponse.json({ success: true, message: 'No pending keywords' })
+    }
+
     const template = getTemplateForKeyword(keywordTarget)
 
     const topic = keywordTarget.topic
