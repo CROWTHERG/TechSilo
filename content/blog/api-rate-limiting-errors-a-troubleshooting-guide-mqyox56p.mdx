@@ -54,13 +54,17 @@ async function getWithRetry(url, { maxRetries = 4, signal } = {}) {
     }
 
     const serverDelay = retryAfterMs(response.headers.get('retry-after'));
+    // If the provider asks for a long wait, return the response so a job queue
+    // can reschedule it instead of retrying earlier than the server requested.
+    if (serverDelay !== null && serverDelay > 120_000) return response;
+
     const exponentialDelay = Math.min(30_000, 500 * (2 ** attempt));
     const jitter = Math.floor(Math.random() * 300);
     const delay = serverDelay ?? (exponentialDelay + jitter);
 
     // Do not keep a response body open while waiting to retry.
     await response.body?.cancel().catch(() => {});
-    await sleep(Math.min(delay, 120_000));
+    await sleep(delay);
   }
 }
 
