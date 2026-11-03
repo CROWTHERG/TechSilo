@@ -31,7 +31,7 @@ The redirect targets and article inventory were checked in the repository, but t
 ## Editorial improvements in the current branch
 
 The branch `content/editorial-quality-ai-writer-2026-11`:
-- Rewrites **9 existing articles** while preserving their current URL slugs. Topics include the Node.js event loop, React memory diagnostics, Node.js heap snapshots, API rate-limit handling, cloud IDE evaluation, framework adoption, developer productivity metrics, and technical interviews.
+- Rewrites **16 existing articles** while preserving their current URL slugs. Topics include the Node.js event loop, React memory diagnostics, Node.js heap snapshots, API rate-limit handling, cloud IDE evaluation, framework adoption, developer productivity metrics, technical interviews, EU AI Act guidance, tech layoffs, developer learning resources, regex validation, database indexing, and self-hosted CI/CD.
 - Adds `lib/ai-blog/editorial-guidelines.md`, shared by both the Groq API writer and the scheduled generator.
 - Replaces generic templates with task-specific briefs and removes prompts that ask the model to pretend it has used products or witnessed incidents.
 - Adds deterministic draft checks for title, length, headings, code fences, generic filler, and unsupported first-person claims. The API writer requests one revision when a draft fails.
