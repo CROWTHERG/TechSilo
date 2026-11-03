@@ -10,180 +10,154 @@ export interface BlogTemplate {
 export const BLOG_TEMPLATES: BlogTemplate[] = [
   {
     id: 'tool-review',
-    name: 'Tool Review',
+    name: 'Tool Evaluation',
     category: 'reviews',
-    promptTemplate: `Write a brutally honest review of {topic} as a developer who actually used it for real work.
+    promptTemplate: `Create a balanced, evidence-aware evaluation of {topic} for working developers.
 
-Tone: Direct, slightly cynical, no corporate speak. Like you're explaining to a friend over coffee why this tool is great or why it sucks.
+Do not pretend to have used or tested the product. Explain what category it belongs to, the workflow it is intended to support, the criteria a developer should evaluate, likely strengths and trade-offs, and the situations where an alternative may fit better. Do not invent features, current pricing, plan limits, integrations, performance results, or release details. If product details vary by version or plan, say that readers should verify them in the official documentation.
 
-Structure:
-- Hook: One sentence that grabs attention (good or bad)
-- What it claims to do (the marketing pitch)
-- What it actually does (reality check)
-- The good parts (be specific, not generic)
-- The bad parts (be honest, this is where trust is built)
-- Who it's actually for (not everyone)
-- Verdict: Worth trying / Skip it / Use with caution
-
-Include one specific real-world use case. Mention one alternative. Keep it under 800 words.
+Use a practical evaluation checklist or decision table. Compare one relevant alternative only when the comparison is meaningful. End with a clear "good fit / poor fit" recommendation based on use case.
 
 Topic: {topic}`,
-    exampleTitle: 'I Tried {topic} for a Week. Here\'s What Actually Happened.',
-    tags: ['tool-review', 'productivity'],
+    exampleTitle: 'A Developer’s Guide to Evaluating {topic}',
+    tags: ['tool-review', 'developer-tools'],
   },
-
   {
     id: 'tutorial',
-    name: 'Quick Tutorial',
+    name: 'Practical Tutorial',
     category: 'tutorials',
-    promptTemplate: `Write a no-BS tutorial on {topic} for developers who know the basics but want to level up.
+    promptTemplate: `Write a complete, practical tutorial on {topic} for developers who understand the basics.
 
-Rules:
-- Start with the finished result (what they'll have at the end)
-- No "hello world" fluff — jump to the useful part
-- Include 2-3 code snippets with comments explaining WHY, not just WHAT
-- Mention one common mistake and how to avoid it
-- End with "where to go next" — 2 resources, not 20
-- Under 700 words. Dense, not verbose.
+Cover:
+- What the reader will build or be able to do.
+- Prerequisites, supported assumptions, and setup.
+- A minimal working implementation with real imports, types, and code.
+- Explanation of the important decisions and why the code works.
+- How to run and verify the result, including expected behavior.
+- At least two realistic failure cases and how to diagnose them.
+- Production considerations: security, performance, error handling, and operational limits where relevant.
+
+Do not invent packages or APIs. Do not use pseudo-code without labeling it. Keep examples internally consistent and avoid unexplained placeholders.
 
 Topic: {topic}`,
-    exampleTitle: 'How to {topic} Without Losing Your Mind',
+    exampleTitle: 'How to {topic}: A Practical Developer Guide',
     tags: ['tutorial', 'how-to'],
   },
-
   {
     id: 'news-take',
-    name: 'Tech News Take',
-    category: 'news',
-    promptTemplate: `Write a hot take on this tech news: {topic}
+    name: 'Developer Impact Analysis',
+    category: 'analysis',
+    promptTemplate: `Write a careful developer-impact analysis of {topic}.
 
-You're not a journalist. You're a developer who has to deal with the consequences of this news.
+No source links or announcement details have been supplied. Do not invent a breaking-news event, launch date, company statement, benchmark, quote, or "latest" development. If the topic depends on current news, say what cannot be confirmed and focus on the stable technical context and the questions developers should investigate.
 
-Structure:
-- The headline (what happened, in plain English)
-- Why the internet is freaking out (the hype)
-- Why it might not matter (the reality check)
-- What it actually means for working developers (practical impact)
-- Your prediction: overhyped, underrated, or wait-and-see
-
-Be opinionated. Take a side. Under 600 words.
+Explain what is known at a high level, what is speculation, what could change for developers, the migration or adoption costs, who is likely to benefit, and what evidence would justify a decision. Include a reasonable counterargument. Avoid fake first-person anecdotes and exaggerated predictions.
 
 Topic: {topic}`,
-    exampleTitle: 'Everyone\'s Talking About {topic}. Here\'s Why I Don\'t Care (Yet).',
-    tags: ['news', 'opinion'],
+    exampleTitle: 'What {topic} Could Mean for Working Developers',
+    tags: ['analysis', 'developer-opinion'],
   },
-
   {
     id: 'deep-dive',
-    name: 'Deep Dive',
+    name: 'Technical Deep Dive',
     category: 'deep-dives',
-    promptTemplate: `Explain {topic} like I'm a senior developer who somehow never learned this properly.
+    promptTemplate: `Explain {topic} in enough depth that a developer can reason about it independently.
 
-Go deeper than surface level but don't write a textbook. Focus on:
-- The one concept that makes everything click
-- A real analogy that actually helps (not "it's like a car")
-- Where people get confused and why
-- One practical application you can use today
+Build the explanation from the underlying mechanism:
+- Establish the mental model and define the important terms.
+- Walk through a concrete example step by step.
+- Explain edge cases, common misconceptions, and failure modes.
+- Show where the concept appears in real applications.
+- Compare alternatives or related concepts where the distinction matters.
+- Finish with a practical diagnostic or decision framework.
 
-Under 900 words. Make me feel smart for reading it.
+Use an analogy only if it genuinely clarifies the mechanism. Do not replace the technical explanation with an analogy.
 
 Topic: {topic}`,
-    exampleTitle: '{topic}: The Guide I Wish I Had Two Years Ago',
-    tags: ['deep-dive', 'learning'],
+    exampleTitle: '{topic}: How It Works Under the Hood',
+    tags: ['deep-dive', 'technical-guide'],
   },
-
   {
     id: 'rant',
-    name: 'Dev Rant',
+    name: 'Engineering Opinion',
     category: 'opinions',
-    promptTemplate: `Write a passionate but informed rant about {topic} from a developer's perspective.
+    promptTemplate: `Write a reasoned engineering opinion about {topic}. Be candid, but do not manufacture outrage or pretend to have witnessed an incident.
 
-Not mindless complaining — make a real argument. Back it up with specific examples.
+Make a clear argument, explain the incentives and engineering consequences, acknowledge the strongest counterargument, and propose a practical alternative. Use concrete examples or clearly labeled hypothetical scenarios. Do not attribute motives to named companies or people without evidence. Avoid sweeping claims such as "everyone", "always", or "no one".
 
-Structure:
-- The thing that pissed you off (specific incident or trend)
-- Why it's worse than people think (the hidden cost)
-- Who benefits from the status quo (follow the money)
-- What should happen instead (constructive, not just "fix it")
-- Call to action: what developers can actually do
-
-Under 700 words. Make people nod while they read.
+The result should help a team make a better decision, not simply agree with a rant.
 
 Topic: {topic}`,
-    exampleTitle: 'Can We Please Stop Pretending {topic} Is a Good Idea?',
-    tags: ['rant', 'opinion'],
+    exampleTitle: 'The Engineering Cost of {topic}',
+    tags: ['engineering', 'opinion'],
   },
-
   {
     id: 'resource-roundup',
-    name: 'Resource Roundup',
+    name: 'Resource Guide',
     category: 'roundups',
-    promptTemplate: `Curate a list of 5-7 {topic} resources that are actually worth a developer's time.
+    promptTemplate: `Create a curated guide to useful {topic} resources for developers.
 
-Rules:
-- No obvious choices everyone already knows (no MDN, no Stack Overflow)
-- Include one "weird" or unexpected resource
-- For each: what it is, why it's good, who it's for
-- One sentence per resource, not a paragraph
-- Include one that's free but underrated
-- Include one that's paid but worth it
+Include only resources you can identify confidently. Never invent a project, repository, documentation page, URL, price, or feature. Do not force a paid item or an unusual pick just to make the list look varied. For each resource, explain what it helps with, who benefits, one limitation, and where to find its official home when the URL is known.
 
-Under 600 words. Dense, scannable, useful.
+Organize resources by the reader's job or experience level rather than a random list. Add a short selection guide so readers can choose the right resource.
 
 Topic: {topic}`,
-    exampleTitle: '7 {topic} Resources That Actually Made Me Better',
-    tags: ['resources', 'roundup'],
+    exampleTitle: 'Useful {topic} Resources, Compared by Use Case',
+    tags: ['resources', 'developer-tools'],
   },
 ]
 
-// Topic pools for AI to pick from
+// Topic pools favor durable subjects. Current product details and news must be
+// supplied separately and verified before publication.
 export const TOPIC_POOLS = {
   'tool-review': [
-    'Cursor IDE', 'Warp Terminal', 'Bruno API Client', 'Zed Editor', 'Fleet IDE',
-    'GitHub Copilot X', 'Codeium', 'Tabnine', 'Sourcegraph Cody', 'Continue.dev',
-    'Postman vs Insomnia', 'Docker Desktop alternatives', 'LocalStack',
-    'Dev Containers', 'Gitpod', 'GitHub Codespaces', 'Replit Agent',
+    'Cursor and AI-assisted code editing workflows', 'Warp Terminal and modern terminal workflows',
+    'Bruno versus Postman for API development', 'Zed Editor for collaborative code editing',
+    'GitHub Copilot for everyday development', 'Continue.dev for configurable AI coding assistance',
+    'Docker Desktop alternatives for local development', 'Dev Containers for reproducible environments',
+    'GitHub Codespaces for team development', 'Replit Agent for prototyping',
   ],
   'tutorial': [
-    'set up proper error boundaries in React', 'use Server Components without losing your mind',
-    'debug memory leaks in Node.js', 'write actually useful unit tests',
-    'set up self-hosted CI/CD with GitHub Actions', 'optimize Core Web Vitals',
-    'use TypeScript generics for real-world APIs', 'implement proper auth without OAuth hell',
-    'set up a local development environment that doesn\'t break', 'use Docker without wanting to quit',
+    'set up reliable error boundaries in React', 'use Server Components with clear data boundaries',
+    'diagnose memory leaks in Node.js', 'write maintainable unit tests',
+    'build a self-hosted CI/CD pipeline with GitHub Actions', 'measure and improve Core Web Vitals',
+    'use TypeScript generics for real API contracts', 'implement secure session-based authentication',
+    'create a reproducible local development environment', 'handle retries and timeouts in API clients',
   ],
   'news-take': [
-    'the latest React Server Components drama', 'AI coding assistants replacing junior devs',
-    'the new JavaScript framework everyone\'s hyping', 'GitHub\'s latest AI feature',
-    'the death of REST APIs', 'WebAssembly finally going mainstream',
-    'the Great Resignation 2.0 in tech', 'crypto trying to come back (again)',
-    'another tech layoff wave', 'the EU regulating AI development',
+    'how to evaluate AI coding assistants before adopting them',
+    'what React Server Components change about data fetching',
+    'how to assess a new JavaScript framework before migration',
+    'the trade-offs of WebAssembly in production applications',
+    'when replacing REST APIs with GraphQL or gRPC makes sense',
+    'how platform engineering changes developer workflows',
   ],
   'deep-dive': [
-    'how JavaScript closures actually work', 'the event loop under the hood',
-    'HTTP/3 and why it matters', 'CSS container queries', 'Web Workers vs Service Workers',
-    'how browsers render pages', 'the cost of abstraction in frameworks',
-    'database indexing strategies', 'how Git actually stores data',
-    'the tradeoffs of microservices', 'event-driven architecture patterns',
+    'how JavaScript closures actually work', 'the Node.js event loop under the hood',
+    'HTTP caching and conditional requests', 'CSS container queries',
+    'Web Workers versus Service Workers', 'how browsers render a page',
+    'the cost of abstraction in frameworks', 'database indexing strategies',
+    'how Git stores objects and history', 'the trade-offs of microservices',
+    'event-driven architecture and message delivery guarantees',
   ],
   'rant': [
-    'over-engineered startup architectures', 'JavaScript fatigue',
-    'tech interviews that test trivia instead of skills', 'agile ceremonies that waste time',
-    'the myth of "we\'re a family" at work', 'open source maintainers burning out',
-    'VC-funded tools that get worse after acquisition', 'developer productivity metrics',
-    'mandatory return-to-office policies', 'the cult of framework switching',
+    'over-engineered startup architectures', 'framework fatigue and migration costs',
+    'technical interviews that test trivia instead of job skills',
+    'agile ceremonies that do not improve delivery', 'the "we are a family" workplace cliché',
+    'open-source maintainer burnout', 'developer productivity metrics',
+    'mandatory return-to-office policies', 'rewriting systems without a migration plan',
   ],
   'resource-roundup': [
-    'debugging tools', 'CSS generators', 'API documentation tools',
-    'performance monitoring tools', 'learning resources for backend devs',
-    'free design resources for developers', 'CLI tools that save time',
-    'browser extensions for developers', 'newsletters worth reading',
-    'YouTube channels that teach real skills',
+    'debugging tools for frontend and backend developers', 'CSS tools for layout and design systems',
+    'API design and documentation tools', 'application performance monitoring tools',
+    'learning resources for backend developers', 'CLI tools that save repetitive work',
+    'browser extensions for debugging and accessibility', 'technical newsletters worth following',
+    'YouTube channels that teach practical software engineering',
   ],
 }
 
 export function getRandomTemplate(): BlogTemplate {
-  const templates = BLOG_TEMPLATES
-  return templates[Math.floor(Math.random() * templates.length)]
+  return BLOG_TEMPLATES[Math.floor(Math.random() * BLOG_TEMPLATES.length)]
 }
 
 export function getRandomTopic(templateId: string): string {

@@ -1,20 +1,72 @@
 ---
-title: "EU Cracks Down on AI Development: What's the Big Deal?"
-excerpt: "The EU has announced plans to regulate AI development, which essentially means they're introducing rules to ensure AI systems are transparent, accountable, and don't harm people. This includes require..."
+title: "The EU AI Act: Practical Checks for Developers Building AI Features"
+excerpt: "Understand the EU AI Act's risk-based approach, provider and deployer roles, transparency duties, and engineering controls to review before shipping AI features."
 date: "2026-05-27"
 author: "TechSilo"
-tags: ["news", "opinion"]
+tags: ["artificial-intelligence", "compliance", "software-development"]
 generated: true
 template: "news-take"
 topic: "the EU regulating AI development"
 generatedAt: "2026-05-27T10:12:42.252Z"
 ---
-The EU has announced plans to regulate AI development, which essentially means they're introducing rules to ensure AI systems are transparent, accountable, and don't harm people. This includes requirements for **explainability**, **data quality**, and **human oversight**.
 
-The internet is freaking out because people think this will **stifle innovation** and create a huge burden for developers. There's a lot of hype around the potential consequences, with some claiming it'll kill the EU's AI industry or drive development underground. 
+The EU AI Act is not a blanket ban on building AI products. It is a risk-based regulation that assigns different requirements depending on what an AI system does, how it is used, and the role an organisation plays in providing or deploying it.
 
-However, it might not matter as much as people think, since many companies are already moving in this direction. **Google** and **Microsoft** are investing heavily in **responsible AI**, and some developers are already adopting **best practices** for AI development. 
+For developers, the practical work starts before choosing a model: define the intended purpose, identify the system's risk category, understand who is responsible for each obligation, and build the necessary controls into the product.
 
-For working developers like me, this means we'll need to **adapt our workflows** to accommodate the new regulations. We'll need to prioritize **transparency** and **accountability** in our AI systems, which might require significant changes to our code and development processes. 
+This is a technical overview, not legal advice. The European Commission's [official AI Act page](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) should be checked for the current text, guidance, and implementation timeline.
 
-I think this regulation is **underhyped**. It's a necessary step towards ensuring AI systems are safe and beneficial for society. While it may require some upfront effort, the long-term benefits will be worth it. **Responsible AI development** is the future, and the EU is taking a **bold step** towards making it a reality.
+## Start with the system's intended use
+
+A model's capability alone does not tell you the regulatory risk of a product. The intended use and the context in which the system is deployed matter.
+
+The Act uses a risk-based approach with four broad levels:
+
+- **Unacceptable risk:** certain prohibited practices that threaten safety or fundamental rights.
+- **High risk:** specific uses that can materially affect health, safety, or fundamental rights, such as some employment, education, essential-service, and critical-infrastructure applications.
+- **Transparency risk:** systems where people need to know they are interacting with AI or where synthetic content needs to be identified.
+- **Minimal or no risk:** many ordinary applications, for which the Act does not introduce the same set of mandatory controls.
+
+Do not classify a product by calling it a chatbot, recommendation engine, or general-purpose model. Map its actual features and intended users to the legal categories.
+
+## Know whether you are a provider or a deployer
+
+The responsibilities differ across the AI value chain. An organisation that develops or places an AI system on the market may have provider obligations. An organisation that uses a third-party system in its own service may be acting as a deployer. A company can have more than one role depending on what it builds and how it distributes it.
+
+This distinction affects documentation, instructions, monitoring, human oversight, and incident handling. Using a third-party API does not automatically remove every responsibility from the product team integrating it.
+
+For general-purpose AI models, obligations can also apply to the model provider. Downstream developers should obtain information about the model's capabilities, limitations, and intended use rather than treating the API as an opaque function.
+
+## Turn obligations into engineering work
+
+For systems that fall into a regulated category, the requirements translate into concrete product and engineering practices:
+
+1. **Risk assessment:** document the system's purpose, affected users, foreseeable misuse, and possible harm.
+2. **Data governance:** record where important data comes from, how it is prepared, and how bias or quality problems are evaluated.
+3. **Traceability:** retain appropriate logs so important outputs and system behavior can be investigated.
+4. **Technical documentation:** keep a clear record of architecture, model versions, evaluations, limitations, and changes.
+5. **Human oversight:** give responsible people the information and controls needed to review or override decisions where required.
+6. **Robustness and security:** test failure modes, protect inputs and outputs, and monitor the system after release.
+
+Not every AI feature needs the same level of documentation. Apply controls according to the system's risk and the role your organisation has.
+
+## Design transparency into the interface
+
+If a user needs to know they are interacting with an AI system, do not hide that fact in a long terms-of-service document. Make the disclosure understandable at the point of interaction.
+
+For generated or manipulated content, consider how the application records provenance, adds labels, and communicates uncertainty. The technical implementation may involve metadata, machine-readable markings, or visible disclosures depending on the system and applicable obligation.
+
+The Commission's guidance on [transparency obligations](https://digital-strategy.ec.europa.eu/en/policies/guidelines-ai-transparency-obligations) explains the relevant provider and deployer responsibilities. Exact requirements and exceptions depend on the use case.
+
+## Build a compliance review into the development lifecycle
+
+A practical release checklist should include:
+- What is the AI feature intended to do, and who can be affected?
+- Which organisation is the provider, deployer, or both?
+- Does the use case fall into a prohibited, high-risk, transparency, or minimal-risk category?
+- What evidence supports the risk classification?
+- Are model limitations, data sources, evaluations, and human review documented?
+- Can the team investigate an incident and disable or roll back the feature?
+- Have legal and compliance specialists reviewed the applicable obligations?
+
+AI regulation is not solved by adding a disclosure banner or keeping a prompt log. It is a lifecycle responsibility involving product design, data, engineering, operations, and governance. The useful developer response is to make those responsibilities visible early—before they become a rushed production change.

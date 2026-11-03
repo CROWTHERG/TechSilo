@@ -1,25 +1,69 @@
 ---
-title: "Database Indexing: The Missing Link"
-excerpt: "As a senior dev, you've likely worked with databases, but maybe never quite grasped indexing strategies. It's time to change that. Think of indexing like a phonebook: it helps you find specific data q..."
+title: "Database Indexes Explained: B-trees, Composite Keys, and Trade-offs"
+excerpt: "Understand how database indexes locate rows, why B-trees support range queries, how composite key order matters, and when an index can make writes slower."
 date: "2026-05-03"
 author: "TechSilo"
-tags: ["deep-dive", "learning"]
+tags: ["databases", "performance", "learning"]
 generated: true
 template: "deep-dive"
 topic: "database indexing strategies"
 generatedAt: "2026-05-03 16:32:30"
 ---
 
-As a senior dev, you've likely worked with databases, but maybe never quite grasped indexing strategies. **It's time to change that**. Think of indexing like a phonebook: it helps you find specific data quickly.
+A database index is an additional data structure that helps the database find rows without scanning every row in a table. It can make a query much faster, but it also consumes storage and must be maintained when data changes.
 
-The concept that makes indexing click is **reducing the number of rows to scan**. Imagine searching a huge library without a catalog - you'd have to check every book. A good index is like a catalog that points you directly to the right book. This saves time and improves performance.
+The important question is not "Should every column have an index?" It is "Which access patterns justify the cost of maintaining this structure?"
 
-A common analogy is **a dictionary**: an index is like the word list at the back, helping you find a specific word quickly. Where people get confused is thinking indexes are only for **unique** values, but they can be used for **non-unique** values too. For example, an index on a "country" column can speed up queries even if there are many rows for each country.
+## What an index stores
 
-One practical use of indexing is **improving query performance**. Suppose you have an e-commerce database with a "products" table and you often query by "category". Creating an index on the "category" column can significantly speed up these queries. **Use the EXPLAIN command** to see the query execution plan and identify where an index can help.
+A typical B-tree index stores ordered key values and references to the corresponding table rows or pages. Because the keys are ordered, the database can navigate the tree to locate a value or a range without reading every row.
 
-**B-tree indexes** are a common type, suitable for range queries (e.g., "find all products with price between 10 and 20"). **Hash indexes** are better for equality queries (e.g., "find all products with category 'electronics'"). **Composite indexes** combine multiple columns, useful for queries with multiple conditions.
+That makes B-tree indexes useful for equality filters, range conditions, and ordered retrieval. Other index types serve different workloads: hash indexes are designed for equality lookups, while database-specific structures such as PostgreSQL GIN or GiST support other kinds of search.
 
-Don't over-index, as this can **slow down write operations**. Indexes need to be updated when data changes, so **too many indexes can be a bad thing**. Use indexing strategically, focusing on columns used in **WHERE**, **JOIN**, and **ORDER BY** clauses.
+The exact implementation and available index types depend on the database engine.
 
-In summary, **indexing is about reducing the number of rows to scan**, and a good index is like a catalog that points you directly to the right data. By understanding indexing strategies and using them effectively, you can **improve query performance** and make your database more efficient.
+## Choose indexes from real query patterns
+
+Suppose an orders table is commonly queried by customer and then sorted by creation time:
+
+```sql
+SELECT id, created_at, total
+FROM orders
+WHERE customer_id = 42
+ORDER BY created_at DESC
+LIMIT 20;
+```
+
+A composite index on `(customer_id, created_at)` may help this access pattern because the database can first locate a customer's entries and then read them in date order. The best definition depends on the engine and query plan; for PostgreSQL, a descending key can be specified explicitly:
+
+```sql
+CREATE INDEX orders_customer_created_idx
+ON orders (customer_id, created_at DESC);
+```
+
+A composite index is not just a bag of columns. Key order matters. An index beginning with `customer_id` is usually more useful for queries filtering by customer than one beginning with `created_at`. Some engines can use a leftmost prefix of a composite index, but the details differ.
+
+## Selectivity is useful, but not the whole decision
+
+Selectivity describes how narrowly a condition filters the table. An index on a highly selective column can be attractive, but a low-cardinality column is not automatically useless. The planner may still use an index depending on table size, data distribution, correlation, combined conditions, and the cost of fetching table rows.
+
+For example, an index on `status` may not help if almost every row has the same status. A composite or partial index may fit a specific query better, but measure it rather than guessing.
+
+## Indexes have a write and storage cost
+
+Every insert, delete, and relevant update may require index maintenance. Extra indexes increase storage, can slow write-heavy workloads, and create more work for vacuuming or maintenance operations in some engines.
+
+Avoid creating indexes for every column mentioned in a query. Start with frequent, expensive queries, then evaluate the proposed index against the query plan and representative data.
+
+## A practical way to test an index
+
+1. Capture the slow query and the parameters used in production.
+2. Inspect the query plan before changing the schema.
+3. Add one candidate index in a safe environment.
+4. Compare execution time, rows read, buffers, and write overhead.
+5. Check whether other important queries become slower or more expensive.
+6. Keep the index only if the measured benefit justifies its ongoing cost.
+
+For PostgreSQL, `EXPLAIN (ANALYZE, BUFFERS)` can show actual execution details for a read query. Remember that `EXPLAIN ANALYZE` executes the statement; do not casually run it on data-changing statements in production.
+
+Indexes are workload-specific. A good index is one that supports a measured access pattern without creating more maintenance cost than the query improvement is worth.
