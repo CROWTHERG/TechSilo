@@ -61,7 +61,7 @@ Alternatively, start a local development process with:
 node --inspect=127.0.0.1:9229 server.js
 ```
 
-Keep the inspector bound to localhost or behind a secure tunnel. Do not expose the debugging port to the public internet. Heap snapshots can contain credentials and user data, so store and share them as sensitive files. Capturing one also pauses the process and can temporarily require substantial additional memory; do it in a controlled environment.
+Keep the inspector bound to localhost or behind a secure tunnel. Do not expose the debugging port to the public internet. Heap snapshots can contain credentials and user data, so store and share them as sensitive files. Capturing one is synchronous, blocks the event loop, and can require memory roughly twice the current heap size. It can cause an out-of-memory termination, so do it in a controlled environment with enough headroom.
 
 ## Find the reference that keeps growing
 
