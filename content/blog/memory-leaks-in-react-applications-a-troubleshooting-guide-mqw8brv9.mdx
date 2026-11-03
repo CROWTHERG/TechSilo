@@ -25,6 +25,8 @@ A state update after unmount is not, by itself, proof of a memory leak. React 18
 An effect that starts an interval should return a cleanup function that stops that interval. Use the functional state updater so the callback does not need to capture a changing count value.
 
 ```tsx
+'use client';
+
 import { useEffect, useState } from 'react';
 
 export function Clock() {
