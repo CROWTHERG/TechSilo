@@ -327,7 +327,7 @@ async function generateBlogPost(template, topic, apiKey) {
   const wordCount = prose.split(/\s+/).filter(Boolean).length
   const headingCount = (content.match(/^##\s+.+$/gm) || []).length
   const fenceCount = (content.match(/^\x60{3}/gm) || []).length
-  const unsupportedExperience = /\b(?:I|we)\s+(?:(?:just|recently|personally)\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran)\b/i.test(content)
+  const unsupportedExperience = /\b(?:I|we)\s+(?:(?:just|recently|personally)\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran|worked on|was able to|had to deal with)\b|\bmy (?:manager|team|project|company)\b/i.test(content)
   if (title.length < 12 || title.length > 110 || wordCount < 450 || headingCount < 3 || fenceCount % 2 !== 0 || unsupportedExperience) {
     throw new Error('Draft failed editorial quality checks (title length, minimum 450 prose words, 3 H2 sections, balanced code fences, and no invented first-hand claims).')
   }
