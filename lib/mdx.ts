@@ -119,7 +119,7 @@ export function getAllPosts(): BlogPost[] {
       return {
         slug,
         title,
-        excerpt: getArticleExcerpt(data.excerpt, body, title),,
+        excerpt: getArticleExcerpt(data.excerpt, body, title),
         date: data.date || new Date().toISOString().split('T')[0],
         author: data.author || 'TechSilo',
         tags: data.tags || [],
@@ -161,7 +161,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     return {
       slug,
       title,
-      excerpt: getArticleExcerpt(data.excerpt, body, title),,
+      excerpt: getArticleExcerpt(data.excerpt, body, title),
       date: data.date || new Date().toISOString().split('T')[0],
       author: data.author || 'TechSilo',
       tags: data.tags || [],
