@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import matter from 'gray-matter'
 
 const postsDirectory = path.join(process.cwd(), 'content/blog')
 
@@ -21,29 +22,19 @@ export interface BlogPost {
 }
 
 function parseFrontmatter(content: string) {
-  const match = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
-  if (!match) return { data: {}, body: content }
+  // Normalize Windows line endings and an optional UTF-8 BOM before parsing.
+  // gray-matter handles YAML values, quoted strings, arrays, and delimiters
+  // consistently instead of relying on a fragile hand-written parser.
+  const normalizedContent = content.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+  const parsed = matter(normalizedContent)
+  const data =
+    parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)
+      ? (parsed.data as Record<string, any>)
+      : {}
 
-  const frontmatter = match[1]
-  const body = match[2]
-
-  const data: Record<string, any> = {}
-  frontmatter.split('\n').forEach(line => {
-    const [key, ...valueParts] = line.split(':')
-    if (key && valueParts.length > 0) {
-      const value = valueParts.join(':').trim()
-      const cleanValue = value.replace(/^["']|["']$/g, '')
-      if (cleanValue.startsWith('[') && cleanValue.endsWith(']')) {
-        data[key.trim()] = cleanValue
-          .slice(1, -1)
-          .split(',')
-          .map(s => s.trim().replace(/^["']|["']$/g, ''))
-      } else {
-        data[key.trim()] = cleanValue
-      }
-    }
-  })
-
+  // The page template renders the article title separately, so keep the body
+  // free of the frontmatter block and any blank lines immediately after it.
+  const body = parsed.content.replace(/^\n+/, '')
   return { data, body }
 }
 
@@ -60,6 +51,28 @@ function toPlainText(value: string): string {
 function isWeakSummary(value: string): boolean {
   return value.length < 75 || /^[=\-_.\s]+$/.test(value) ||
     /^(?:\d+\.\s*)?(?:what you.ll need|quick reference|quick summary|the problem|the risk|the wrong way|the analogy|the fix|the tip|the vulnerability|common errors|next steps)(?:\b|:)/i.test(value)
+}
+
+function getArticleTitle(rawTitle: unknown, body: string, slug: string): string {
+  if (typeof rawTitle === 'string' && rawTitle.trim()) {
+    return rawTitle.trim()
+  }
+
+  // Older posts may have a Markdown H1 but no title in their frontmatter.
+  const heading = body.match(/^\s*#\s+(.+?)\s*#*\s*$/m)?.[1]?.trim()
+  if (heading) return heading
+
+  // Last-resort fallback: use the existing URL slug rather than displaying
+  // "Untitled". Remove the common generated eight-character suffix when present.
+  const readableSlug = slug
+    .replace(/-[a-z0-9]{8}$/i, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  return readableSlug
+    ? readableSlug.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+    : 'TechSilo Article'
 }
 
 function getArticleExcerpt(rawExcerpt: unknown, body: string, title: string): string {
@@ -98,14 +111,15 @@ export function getAllPosts(): BlogPost[] {
       const fullPath = path.join(postsDirectory, fileName)
       const fileContents = fs.readFileSync(fullPath, 'utf8')
       const { data, body } = parseFrontmatter(fileContents)
+      const title = getArticleTitle(data.title, body, slug)
 
       const words = body.trim().split(/\s+/).length
       const readingTime = Math.ceil(words / 200) + ' min read'
 
       return {
         slug,
-        title: data.title || 'Untitled',
-        excerpt: getArticleExcerpt(data.excerpt, body, data.title || 'Untitled'),,
+        title,
+        excerpt: getArticleExcerpt(data.excerpt, body, title),,
         date: data.date || new Date().toISOString().split('T')[0],
         author: data.author || 'TechSilo',
         tags: data.tags || [],
@@ -139,14 +153,15 @@ export function getPostBySlug(slug: string): BlogPost | null {
     const fullPath = path.join(postsDirectory, `${slug}.mdx`)
     const fileContents = fs.readFileSync(fullPath, 'utf8')
     const { data, body } = parseFrontmatter(fileContents)
+    const title = getArticleTitle(data.title, body, slug)
 
     const words = body.trim().split(/\s+/).length
     const readingTime = Math.ceil(words / 200) + ' min read'
 
     return {
       slug,
-      title: data.title || 'Untitled',
-      excerpt: getArticleExcerpt(data.excerpt, body, data.title || 'Untitled'),,
+      title,
+      excerpt: getArticleExcerpt(data.excerpt, body, title),,
       date: data.date || new Date().toISOString().split('T')[0],
       author: data.author || 'TechSilo',
       tags: data.tags || [],
