@@ -1,20 +1,67 @@
 ---
-title: "The Metric Madness: Why Developer Productivity Metrics Are a Joke"
-excerpt: "I recently had to deal with a ridiculous metric: lines of code written per day. My manager thought it was a great way to measure productivity, but I knew it was a recipe for disaster. It encouraged me..."
+title: "Developer Productivity Metrics: What to Measure Instead of Lines of Code"
+excerpt: "Lines of code and commit counts reward activity rather than outcomes. Learn how to use delivery, quality, flow, and developer-experience signals responsibly."
 date: "2026-05-27"
 author: "TechSilo"
-tags: ["rant", "opinion"]
+tags: ["engineering-management", "developer-productivity", "opinion"]
 generated: true
 template: "rant"
 topic: "developer productivity metrics"
 generatedAt: "2026-05-27T10:09:15.358Z"
 ---
-I recently had to deal with a **ridiculous metric**: lines of code written per day. My manager thought it was a great way to measure productivity, but I knew it was a recipe for disaster. It encouraged me to write more code, not better code.
 
-This metric is worse than people think because it **punishes refactoring and testing**. I spent a whole day simplifying a complex function, making it more efficient and maintainable, but my metric score was zero. It's like being penalized for doing my job right. 
+Counting lines of code is an easy way to measure output and a poor way to understand software engineering. A developer who removes 300 duplicated lines may have improved a system more than someone who adds 1,000 lines, but a line-count dashboard would tell the opposite story.
 
-The companies that sell **productivity tracking tools** benefit from the status quo. They make money by selling us "solutions" to measure and "improve" our productivity, without caring about the actual quality of our work.
+The problem is not measurement itself. Teams need signals to understand delivery and quality. The problem starts when a convenient number is treated as a complete measure of an individual developer's value.
 
-Instead of using **flawed metrics**, we should focus on **measuring what matters**: code quality, user satisfaction, and business outcomes. We should be rewarded for writing clean, efficient, and well-tested code, not just for churning out lines of code.
+## Activity is not the same as an outcome
 
-So, what can we do? **Refuse to play along**. When your manager asks you to track your productivity, ask them what specific problems they're trying to solve. **Propose alternative metrics** that focus on quality and outcomes, not just quantity. And **speak up** when you see metrics being misused. Let's take back control of our work and make sure we're measured by what really matters.
+Commit counts, pull-request counts, lines changed, and hours online describe activity. They do not tell you whether a change solved the right problem, reduced operational risk, improved user experience, or made the codebase easier to maintain.
+
+Once a metric becomes a target, people can optimize the number instead of the work. A team measured on pull-request volume may split trivial changes into more pull requests. A team measured on lines of code may avoid deleting dead code or refactoring a fragile module.
+
+These measures can still help answer narrow operational questions. They become misleading when used alone for performance reviews, rankings, or compensation.
+
+## Measure delivery as a system
+
+DORA's current software-delivery guidance groups measures around throughput and instability. Its five metrics include **change lead time**, **deployment frequency**, **failed deployment recovery time**, **change fail rate**, and **deployment rework rate**.
+
+Together, these help a team ask better questions: How long does a change take to reach production? How often can the team release safely? How quickly can it recover when a release causes a problem? Are incidents creating unplanned rework?
+
+These are delivery-system signals, not a scoreboard for individual programmers. Compare a service with its own history and context rather than assuming that teams with different architectures, risk profiles, and release policies should have identical targets.
+
+See the [DORA metrics guide](https://dora.dev/guides/dora-metrics/) for definitions and interpretation.
+
+## Include quality and user outcomes
+
+Delivery speed is not enough if the product becomes unreliable. Pair delivery measures with signals such as:
+
+- Production incidents and their user impact.
+- Error rates and service-level objectives.
+- Escaped defects and recurring support issues.
+- Task completion or user-reported friction.
+- Reliability of the build, test, and deployment pipeline.
+
+Choose measures that connect to a real product or operational question. Avoid collecting data simply because a dashboard can display it.
+
+## Measure developer experience without turning it into surveillance
+
+The SPACE framework describes developer productivity as multidimensional, including satisfaction and well-being, performance, activity, communication and collaboration, and efficiency and flow. Its central lesson is that no single metric captures productivity.
+
+Use lightweight surveys, team retrospectives, onboarding time, build wait time, and developer feedback to discover friction. Do not use keyboard activity, screenshots, or online presence as a proxy for engineering value. Those tools measure visibility, not whether useful work is happening.
+
+The [SPACE framework paper](https://queue.acm.org/detail.cfm?id=3454124) explains why productivity needs multiple dimensions and careful interpretation.
+
+## A practical measurement policy
+
+Before adding a metric, write down:
+
+1. **The question:** What decision will this number help the team make?
+2. **The level:** Is it a system, team, product, or individual measure?
+3. **The trade-off:** What behavior could the metric accidentally reward?
+4. **The context:** What factors outside the team's control affect it?
+5. **The review:** When will the team stop collecting it if it does not help?
+
+Share metrics with the people doing the work and use them to improve the system. A sudden increase in lead time may reveal a slow approval process or flaky test suite—not an individual who needs to work faster.
+
+The goal is not to eliminate measurement. It is to measure delivery, quality, and developer experience in ways that encourage better engineering instead of more visible activity.
