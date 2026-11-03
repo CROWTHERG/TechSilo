@@ -59,7 +59,7 @@ for (const file of files) {
   if (h2Count < 3) flags.push({ level: 'warning', code: 'low-structure', note: 'Only ' + h2Count + ' H2 sections; check whether the article is too thin or poorly organized.' })
   if (fenceCount % 2 !== 0) flags.push({ level: 'critical', code: 'unbalanced-code', note: 'Unmatched Markdown code fence.' })
 
-  const firstPerson = /\b(?:I|we)\s+(?:(?:just|recently|personally)\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran|worked on)\b/i
+  const firstPerson = /\b(?:I|we)\s+(?:(?:just|recently|personally)\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran|worked on|was able to|had to deal with)\b|\bmy (?:manager|team|project|company)\b/i
   if (firstPerson.test(body)) flags.push({ level: 'warning', code: 'first-hand-claim', note: 'Contains a first-person testing or experience claim; verify it is real or rewrite it.' })
 
   const cliches = [
