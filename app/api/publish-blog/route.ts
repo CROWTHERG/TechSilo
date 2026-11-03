@@ -4,8 +4,6 @@ import { generateBlogPost } from '@/lib/ai-blog/writer'
 
 import {
 
-  buildKeywordTitle,
-
   getNextKeywordTarget,
 
   getTemplateForKeyword,
@@ -88,8 +86,6 @@ export async function POST(req: NextRequest) {
 
     const topic = keywordTarget.topic
 
-    const title = buildKeywordTitle(keywordTarget)
-
 
 
     const post = await generateBlogPost(template, topic, apiKey, {
@@ -108,25 +104,25 @@ export async function POST(req: NextRequest) {
 
       '---',
 
-      `title: "${post.title}"`,
+      `title: ${JSON.stringify(post.title)}`,
 
-      `excerpt: "${post.excerpt.replace(/"/g, '\\"')}"`,
+      `excerpt: ${JSON.stringify(post.excerpt)}`,
 
       `date: "${date}"`,
 
       'author: "TechSilo"',
 
-      `tags: [${post.tags.map((t) => `"${t}"`).join(', ')}]`,
+      `tags: ${JSON.stringify(post.tags)}`,
 
       'generated: true',
 
-      `template: "${template.id}"`,
+      `template: ${JSON.stringify(template.id)}`,
 
-      `topic: "${topic.replace(/"/g, '\\"')}"`,
+      `topic: ${JSON.stringify(topic)}`,
 
-      `targetKeyword: "${keywordTarget.keyword}"`,
+      `targetKeyword: ${JSON.stringify(keywordTarget.keyword)}`,
 
-      keywordTarget.targetTool ? `targetTool: "${keywordTarget.targetTool}"` : null,
+      keywordTarget.targetTool ? `targetTool: ${JSON.stringify(keywordTarget.targetTool)}` : null,
 
       `generatedAt: "${new Date().toISOString()}"`,
 
