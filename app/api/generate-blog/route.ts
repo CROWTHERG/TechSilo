@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateBlogPost } from '@/lib/ai-blog/writer'
 import { BLOG_TEMPLATES } from '@/lib/ai-blog/templates'
-import { getNextKeywordTarget, getTemplateForKeyword, buildKeywordTitle, markKeywordDone } from '@/lib/seo/keyword-queue'
-import fs from 'fs'
-import path from 'path'
+import { getNextKeywordTarget, buildKeywordTitle } from '@/lib/seo/keyword-queue'
 
 // Simple auth via secret header
 const CRON_SECRET = process.env.CRON_SECRET || 'dev-secret-change-me'
@@ -43,25 +41,18 @@ export async function POST(req: NextRequest) {
     // Create MDX frontmatter
     const date = new Date().toISOString().split('T')[0]
     const mdxContent = `---\n` +
-      `title: "${post.title}"\n` +
-      `excerpt: "${post.excerpt}"\n` +
+      `title: ${JSON.stringify(post.title)}\n` +
+      `excerpt: ${JSON.stringify(post.excerpt)}\n` +
       `date: "${date}"\n` +
       `author: "TechSilo"\n` +
-      `tags: [${post.tags.map((t) => `"${t}"`).join(', ')}]\n` +
+      `tags: ${JSON.stringify(post.tags)}\n` +
       `generated: true\n` +
-      `template: "${template.id}"\n` +
-      `topic: "${topic}"\n` +
-      `targetKeyword: "${keywordTarget.keyword}"\n` +
-      `${keywordTarget.targetTool ? `targetTool: "${keywordTarget.targetTool}"\n` : ''}` +
+      `template: ${JSON.stringify(template.id)}\n` +
+      `topic: ${JSON.stringify(topic)}\n` +
+      `targetKeyword: ${JSON.stringify(keywordTarget.keyword)}\n` +
+      `${keywordTarget.targetTool ? `targetTool: ${JSON.stringify(keywordTarget.targetTool)}\n` : ''}` +
       `---\n\n` +
       `${post.content}\n`
-
-    // Mark the keyword as completed in the queue
-    try {
-      markKeywordDone(keywordTarget.id)
-    } catch (e) {
-      console.warn('Failed to mark keyword done', e)
-    }
 
     // In production, you'd write to Git or database. For now, return the content.
     return NextResponse.json({
