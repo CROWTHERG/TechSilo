@@ -16,140 +16,135 @@ const EDITORIAL_GUIDELINES = fs.readFileSync(
 
 const BLOG_TEMPLATES = [
   {
-    id: 'tool-review',
-    name: 'Tool Review',
-    promptTemplate: `Create a balanced, evidence-aware evaluation of {topic}. Do not claim hands-on use or invent features, pricing, benchmarks, or release details. Explain the workflow, evaluation criteria, trade-offs, alternatives, and who should or should not choose it. Tell readers to verify version- and plan-specific details in official documentation. Topic: {topic}`,
-    exampleTitle: 'I Tried {topic} for a Week. Here\'s What Actually Happened.',
-    tags: ['tool-review', 'productivity'],
+    "id": "tool-review",
+    "name": "Tool Evaluation",
+    "promptTemplate": "Create a balanced, evidence-aware evaluation of {topic}. Do not claim hands-on use or invent features, pricing, benchmarks, or release details. Explain the workflow, evaluation criteria, trade-offs, alternatives, and who should or should not choose it. Tell readers to verify version- and plan-specific details in official documentation. Topic: {topic}",
+    "exampleTitle": "A Developer's Guide to Evaluating {topic}",
+    "tags": [
+      "tool-review",
+      "developer-tools"
+    ]
   },
   {
-    id: 'tutorial',
-    name: 'Quick Tutorial',
-    promptTemplate: `Write a complete practical tutorial on {topic}. State prerequisites and assumptions, provide a minimal working implementation with real imports and APIs, explain important decisions, show how to run and verify it, cover common failures, and discuss production security and reliability. Do not invent packages or APIs. Topic: {topic}`,
-    exampleTitle: 'How to {topic}: A Practical Developer Guide',
-    tags: ['tutorial', 'how-to'],
+    "id": "tutorial",
+    "name": "Practical Tutorial",
+    "promptTemplate": "Write a complete practical tutorial on {topic}. State prerequisites and assumptions, provide a minimal working implementation with real imports and APIs, explain important decisions, show how to run and verify it, cover common failures, and discuss production security and reliability. Do not invent packages or APIs. Topic: {topic}",
+    "exampleTitle": "How to {topic}: A Practical Developer Guide",
+    "tags": [
+      "tutorial",
+      "how-to"
+    ]
   },
   {
-    id: 'news-take',
-    name: 'Tech News Take',
-    promptTemplate: `Write a careful developer-impact analysis of {topic}. No dated source material is supplied, so do not invent a news event, launch, company statement, quote, statistic, or current development. Separate known technical context from uncertainty, explain adoption costs and trade-offs, and include a credible counterargument. Topic: {topic}`,
-    exampleTitle: 'Everyone\'s Talking About {topic}. Here\'s Why I Don\'t Care (Yet).',
-    tags: ['news', 'opinion'],
+    "id": "news-take",
+    "name": "Developer Impact Analysis",
+    "promptTemplate": "Write a careful developer-impact analysis of {topic}. No dated source material is supplied, so do not invent a news event, launch, company statement, quote, statistic, or current development. Separate known technical context from uncertainty, explain adoption costs and trade-offs, and include a credible counterargument. Topic: {topic}",
+    "exampleTitle": "What {topic} Could Mean for Working Developers",
+    "tags": [
+      "analysis",
+      "developer-opinion"
+    ]
   },
   {
-    id: 'deep-dive',
-    name: 'Deep Dive',
-    promptTemplate: `Explain {topic} from the underlying mechanism. Define the mental model, walk through a concrete example, cover edge cases and misconceptions, connect it to real applications, and give a diagnostic or decision framework. Use an analogy only when it clarifies the technical explanation. Topic: {topic}`,
-    exampleTitle: '{topic}: How It Works Under the Hood',
-    tags: ['deep-dive', 'learning'],
+    "id": "deep-dive",
+    "name": "Technical Deep Dive",
+    "promptTemplate": "Explain {topic} from the underlying mechanism. Define the mental model, walk through a concrete example, cover edge cases and misconceptions, connect it to real applications, and give a diagnostic or decision framework. Use an analogy only when it clarifies the technical explanation. Topic: {topic}",
+    "exampleTitle": "{topic}: How It Works Under the Hood",
+    "tags": [
+      "deep-dive",
+      "technical-guide"
+    ]
   },
   {
-    id: 'rant',
-    name: 'Dev Rant',
-    promptTemplate: `Write a passionate but informed rant about {topic} from a developer's perspective.
-
-Make a real argument. Back it up with specific examples. Under 700 words.
-
-Topic: {topic}`,
-    exampleTitle: 'The Engineering Cost of {topic}',
-    tags: ['rant', 'opinion'],
+    "id": "rant",
+    "name": "Engineering Opinion",
+    "promptTemplate": "Write a reasoned engineering opinion about {topic}. Do not manufacture outrage, personal incidents, or motives. Make a clear argument, explain consequences, acknowledge a strong counterargument, and propose a practical alternative. Label hypothetical examples clearly. Topic: {topic}",
+    "exampleTitle": "The Engineering Cost of {topic}",
+    "tags": [
+      "engineering",
+      "opinion"
+    ]
   },
   {
-    id: 'resource-roundup',
-    name: 'Resource Roundup',
-    promptTemplate: `Curate a list of 5-7 {topic} resources that are actually worth a developer's time.
-
-No obvious choices. Include one "weird" resource. One sentence per resource. Under 600 words.
-
-Topic: {topic}`,
-    exampleTitle: 'Useful {topic} Resources, Compared by Use Case',
-    tags: ['resources', 'roundup'],
-  },
+    "id": "resource-roundup",
+    "name": "Resource Guide",
+    "promptTemplate": "Create a useful guide to {topic} resources. Include only resources you can identify confidently; never invent projects, URLs, prices, or features. Explain what each resource helps with, who it suits, and one limitation. Organize by use case rather than a generic list. Topic: {topic}",
+    "exampleTitle": "Useful {topic} Resources, Compared by Use Case",
+    "tags": [
+      "resources",
+      "developer-tools"
+    ]
+  }
 ]
 
 const TOPIC_POOLS = {
-  'tool-review': [
-    'Cursor IDE',
-    'Warp Terminal',
-    'Bruno API Client',
-    'Zed Editor',
-    'GitHub Copilot X',
-    'Codeium',
-    'Tabnine',
-    'Docker Desktop alternatives',
-    'LocalStack',
-    'Dev Containers',
-    'Gitpod',
-    'Replit Agent',
-    'Postman vs Insomnia',
-    'Sourcegraph Cody',
-    'Continue.dev',
+  "tool-review": [
+    "Cursor and AI-assisted code editing workflows",
+    "Warp Terminal and modern terminal workflows",
+    "Bruno versus Postman for API development",
+    "Zed Editor for collaborative code editing",
+    "GitHub Copilot for everyday development",
+    "Continue.dev for configurable AI coding assistance",
+    "Docker Desktop alternatives for local development",
+    "Dev Containers for reproducible environments",
+    "GitHub Codespaces for team development",
+    "Replit Agent for prototyping"
   ],
-  'tutorial': [
-    'set up proper error boundaries in React',
-    'use Server Components without losing your mind',
-    'debug memory leaks in Node.js',
-    'write actually useful unit tests',
-    'set up self-hosted CI/CD',
-    'optimize Core Web Vitals',
-    'use TypeScript generics for real-world APIs',
-    'implement proper auth without OAuth hell',
-    'set up a local dev environment that doesn\'t break',
-    'use Docker without wanting to quit',
-    'handle errors in async/await properly',
-    'set up proper logging in production',
+  "tutorial": [
+    "set up reliable error boundaries in React",
+    "use Server Components with clear data boundaries",
+    "diagnose memory leaks in Node.js",
+    "write maintainable unit tests",
+    "build a self-hosted CI/CD pipeline with GitHub Actions",
+    "measure and improve Core Web Vitals",
+    "use TypeScript generics for real API contracts",
+    "implement secure session-based authentication",
+    "create a reproducible local development environment",
+    "handle retries and timeouts in API clients"
   ],
-  'news-take': [
-    'how to evaluate AI coding assistants before adopting them',
-    'the new JavaScript framework everyone\'s hyping',
-    'how engineering teams should respond to uncertain hiring cycles',
-    'WebAssembly finally going mainstream',
-    'the death of REST APIs',
-    'crypto trying to come back (again)',
-    'the EU regulating AI development',
-    'GitHub\'s latest AI feature',
-    'how platform engineering changes developer workflows',
-    'another startup pivoting to AI',
+  "news-take": [
+    "how to evaluate AI coding assistants before adopting them",
+    "what React Server Components change about data fetching",
+    "how to assess a new JavaScript framework before migration",
+    "the trade-offs of WebAssembly in production applications",
+    "when replacing REST APIs with GraphQL or gRPC makes sense",
+    "how platform engineering changes developer workflows"
   ],
-  'deep-dive': [
-    'how JavaScript closures actually work',
-    'the event loop under the hood',
-    'HTTP/3 and why it matters',
-    'CSS container queries',
-    'Web Workers vs Service Workers',
-    'how browsers render pages',
-    'the cost of abstraction in frameworks',
-    'database indexing strategies',
-    'how Git actually stores data',
-    'the tradeoffs of microservices',
-    'event-driven architecture patterns',
-    'CAP theorem in practice',
+  "deep-dive": [
+    "how JavaScript closures actually work",
+    "the Node.js event loop under the hood",
+    "HTTP caching and conditional requests",
+    "CSS container queries",
+    "Web Workers versus Service Workers",
+    "how browsers render a page",
+    "the cost of abstraction in frameworks",
+    "database indexing strategies",
+    "how Git stores objects and history",
+    "the trade-offs of microservices",
+    "event-driven architecture and message delivery guarantees"
   ],
-  'rant': [
-    'over-engineered startup architectures',
-    'JavaScript fatigue',
-    'tech interviews that test trivia instead of skills',
-    'agile ceremonies that waste time',
-    'the myth of "we\'re a family" at work',
-    'open source maintainers burning out',
-    'VC-funded tools that get worse after acquisition',
-    'developer productivity metrics',
-    'mandatory return-to-office policies',
-    'the cult of framework switching',
+  "rant": [
+    "over-engineered startup architectures",
+    "framework fatigue and migration costs",
+    "technical interviews that test trivia instead of job skills",
+    "agile ceremonies that do not improve delivery",
+    "the workplace family cliché",
+    "open-source maintainer burnout",
+    "developer productivity metrics",
+    "mandatory return-to-office policies",
+    "rewriting systems without a migration plan"
   ],
-  'resource-roundup': [
-    'debugging tools',
-    'CSS generators',
-    'API documentation tools',
-    'performance monitoring tools',
-    'learning resources for backend devs',
-    'free design resources for developers',
-    'CLI tools that save time',
-    'browser extensions for developers',
-    'newsletters worth reading',
-    'YouTube channels that teach real skills',
-    'GitHub repos every dev should know',
-  ],
+  "resource-roundup": [
+    "debugging tools for frontend and backend developers",
+    "CSS tools for layout and design systems",
+    "API design and documentation tools",
+    "application performance monitoring tools",
+    "learning resources for backend developers",
+    "CLI tools that save repetitive work",
+    "browser extensions for debugging and accessibility",
+    "technical newsletters worth following",
+    "YouTube channels that teach practical software engineering"
+  ]
 }
 
 function getRandomTemplate() {
@@ -328,13 +323,13 @@ async function generateBlogPost(template, topic, apiKey) {
     }
   }
 
-  const prose = content.replace(/```[\\s\\S]*?```/g, ' ').replace(/[>*_`~#]/g, ' ').replace(/\\s+/g, ' ').trim()
-  const wordCount = prose.split(/\\s+/).filter(Boolean).length
-  const headingCount = (content.match(/^##\\s+.+$/gm) || []).length
-  const fenceCount = (content.match(/^```/gm) || []).length
-  const unsupportedExperience = /\\b(?:I|we)\\s+(?:(?:just|recently|personally)\\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran)\\b/i.test(content)
-  if (wordCount < 450 || headingCount < 3 || fenceCount % 2 !== 0 || unsupportedExperience) {
-    throw new Error('Draft failed editorial quality checks (minimum 450 prose words, 3 H2 sections, balanced code fences, and no invented first-hand claims).')
+  const prose = content.replace(/\x60{3}[\s\S]*?\x60{3}/g, ' ').replace(/[>*_~#]/g, ' ').replace(/\s+/g, ' ').trim()
+  const wordCount = prose.split(/\s+/).filter(Boolean).length
+  const headingCount = (content.match(/^##\s+.+$/gm) || []).length
+  const fenceCount = (content.match(/^\x60{3}/gm) || []).length
+  const unsupportedExperience = /\b(?:I|we)\s+(?:(?:just|recently|personally)\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran)\b/i.test(content)
+  if (title.length < 12 || title.length > 110 || wordCount < 450 || headingCount < 3 || fenceCount % 2 !== 0 || unsupportedExperience) {
+    throw new Error('Draft failed editorial quality checks (title length, minimum 450 prose words, 3 H2 sections, balanced code fences, and no invented first-hand claims).')
   }
 
   const firstParagraph =
