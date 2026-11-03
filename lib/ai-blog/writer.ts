@@ -75,7 +75,7 @@ function validateDraft(title: string, content: string): string[] {
     /whether you['’]re a beginner or/i,
   ]
   const fillerCount = fillerPhrases.filter((pattern) => pattern.test(content)).length
-  const fabricatedExperience = /\b(?:I|we)\s+(?:(?:just|recently|personally)\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran)\b/i
+  const fabricatedExperience = /\b(?:I|we)\s+(?:(?:just|recently|personally)\s+)?(?:spent|tested|used|tried|benchmarked|measured|deployed|shipped|built|ran|worked on|was able to|had to deal with)\b|\bmy (?:manager|team|project|company)\b/i
 
   if (title.length < 12 || title.length > 110) issues.push('Use a clear, specific title between 12 and 110 characters.')
   if (words < 450) issues.push(`Expand the article with useful detail; it currently has about ${words} prose words and needs at least 450.`)
